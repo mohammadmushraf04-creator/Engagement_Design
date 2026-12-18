@@ -445,3 +445,74 @@ body.flat .gate-ring { display: none; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .gate-ring { opacity: .8; }
 }
+
+/* Welcome slide florals: Bismillah written in, a gold ring drawn around the names, bouquets blooming on it */
+.hero-bism {
+  font-family: "Aref Ruqaa", var(--arabic); font-size: 34px; line-height: 1.5; color: #6B4A17; direction: rtl;
+  clip-path: inset(0 0 0 100%);
+}
+.hero-wreath { position: relative; width: 400px; height: 380px; margin: 6px auto 40px; display: grid; place-items: center; }
+.hero-wreath .hero-names { position: relative; z-index: 1; }
+.wreath { position: absolute; left: -7.5%; top: -2.63%; width: 115%; height: 115.8%; overflow: visible; pointer-events: none; }
+body.flat .hero-wreath { width: min(400px, 86vw); height: calc(min(400px, 86vw) * .95); }
+body.flat .hero-wreath .hero-names { font-size: min(74px, 16vw); }
+body.flat .hero-bism { font-size: min(34px, 7.4vw); }
+.wreath .ring { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.wreath .bloom { transform-box: fill-box; transform-origin: center; transform: scale(0) rotate(-60deg); opacity: 0; }
+.wreath .grow { transform: scale(0); opacity: 0; }
+.wreath .vine { clip-path: inset(0 0 100% 0); }
+.st-hero.is-live .hero-bism, body.flat.opened .hero-bism { animation: bism-write 1.8s ease-in-out .15s forwards; }
+.st-hero.is-live .wreath .ring, body.flat.opened .wreath .ring { animation: ring-draw 1.6s var(--ease) .35s forwards; }
+.st-hero.is-live .wreath .ring2, body.flat.opened .wreath .ring2 { animation-delay: .6s; }
+.st-hero.is-live .wreath .bloom, body.flat.opened .wreath .bloom { animation: bloom 1.2s cubic-bezier(.2, .8, .25, 1.15) var(--d, 1s) forwards; }
+.st-hero.is-live .wreath .grow, body.flat.opened .wreath .grow { animation: grow .9s var(--ease) var(--d, 1s) forwards; }
+.st-hero.is-live .wreath .vine, body.flat.opened .wreath .vine { animation: vine 1.4s ease-out var(--d, 1s) forwards; }
+@keyframes bism-write { to { clip-path: inset(0 0 0 0); } }
+@keyframes ring-draw { to { stroke-dashoffset: 0; } }
+@keyframes bloom { 60% { opacity: 1; } to { transform: none; opacity: 1; } }
+@keyframes grow { to { transform: none; opacity: 1; } }
+@keyframes vine { to { clip-path: inset(0 0 0 0); } }
+
+.butterfly { position: absolute; z-index: 2; width: 26px; height: 21px; left: 50%; top: 50%; opacity: 0; pointer-events: none; }
+.butterfly svg { width: 100%; height: 100%; overflow: visible; }
+.butterfly .wing { transform-box: fill-box; animation: flap .22s ease-in-out infinite alternate; }
+.butterfly .wing.l { transform-origin: 100% 40%; }
+.butterfly .wing.r { transform-origin: 0% 40%; }
+.butterfly.b1 .wing { animation-duration: .26s; }
+.butterfly.b2 { width: 20px; height: 16px; }
+.st-hero.is-live .butterfly, body.flat.opened .butterfly { animation: flutter0 11s ease-in-out 2s infinite; }
+.st-hero.is-live .butterfly.b1, body.flat.opened .butterfly.b1 { animation-name: flutter1; animation-duration: 13s; animation-delay: 2.6s; }
+.st-hero.is-live .butterfly.b2, body.flat.opened .butterfly.b2 { animation-name: flutter2; animation-duration: 9s; animation-delay: 3.2s; }
+@keyframes flap { from { transform: scaleX(1); } to { transform: scaleX(.25); } }
+@keyframes flutter0 {
+  0% { opacity: 0; transform: translate(-230px, 150px) rotate(20deg); }
+  10% { opacity: 1; }
+  35% { transform: translate(-150px, -40px) rotate(-10deg); }
+  60% { transform: translate(-200px, -150px) rotate(15deg); }
+  85% { opacity: 1; transform: translate(-90px, -230px) rotate(-5deg); }
+  100% { opacity: 0; transform: translate(-40px, -300px) rotate(10deg); }
+}
+@keyframes flutter1 {
+  0% { opacity: 0; transform: translate(220px, 170px) rotate(-15deg); }
+  12% { opacity: 1; }
+  40% { transform: translate(170px, 20px) rotate(10deg); }
+  70% { transform: translate(210px, -120px) rotate(-12deg); }
+  88% { opacity: 1; }
+  100% { opacity: 0; transform: translate(130px, -260px) rotate(5deg); }
+}
+@keyframes flutter2 {
+  0% { opacity: 0; transform: translate(60px, 200px) rotate(10deg); }
+  15% { opacity: 1; }
+  50% { transform: translate(150px, 120px) rotate(-20deg); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(240px, 40px) rotate(5deg); }
+}
+.flower-toss { position: fixed; inset: 0; z-index: 9; pointer-events: none; overflow: hidden; }
+.flower-toss span { position: absolute; left: 50%; top: 50%; filter: drop-shadow(0 6px 8px rgba(90, 62, 22, .18)); }
+.flower-toss svg { width: 100%; height: 100%; overflow: visible; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-bism, .wreath .vine { clip-path: none; animation: none !important; }
+  .wreath .ring { stroke-dashoffset: 0; animation: none !important; }
+  .wreath .bloom, .wreath .grow { transform: none; opacity: 1; animation: none !important; }
+  .butterfly { display: none; }
+}
