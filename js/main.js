@@ -30,6 +30,7 @@ const LAST = stationIndex(STATIONS.length - 1);
 function fontsReady() {
   const wait = Promise.all([
     document.fonts.load('500 40px "Markazi Text"', '\uFDFD'),
+    document.fonts.load('700 40px "Amiri"', 'بسم الله'),
     document.fonts.load('40px "Pinyon Script"'),
     document.fonts.load('20px "Cormorant Garamond"'),
     document.fonts.load('italic 20px "Cormorant Garamond"'),
