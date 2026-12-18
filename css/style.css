@@ -12,6 +12,7 @@
   --script: "Pinyon Script", "Snell Roundhand", cursive;
   --script-hero: "Pinyon Script", "Snell Roundhand", cursive;
   --serif: "Cormorant Garamond", "Cormorant", Garamond, Georgia, serif;
+  --card-serif: "EB Garamond", Garamond, Georgia, serif;
   --arabic: "Markazi Text", "Amiri", serif;
   --ease: cubic-bezier(.22, .7, .2, 1);
 }
@@ -286,23 +287,29 @@ body.opening #gate { opacity: 0; transition: opacity .5s; pointer-events: none; 
 .hero-names .amp { font-family: var(--serif); font-size: 40px; line-height: 1.1; }
 
 /* ---------------- invitation (arch card) ---------------- */
-.st-invite { width: 380px; }
-.st-invite .caps { letter-spacing: .12em; }
-.arch-card { position: relative; padding: 92px 36px 38px; }
+/* Set like the printed card: Garamond capitals and italics with a formal script, in dark espresso ink. */
+.st-invite { width: 380px; --card-ink: #2E1F10; }
+.st-invite .arch-content { font-family: var(--card-serif); color: var(--card-ink); }
+.st-invite .caps { font-family: var(--card-serif); font-size: 13.5px; font-weight: 600; letter-spacing: .13em; line-height: 1.75; color: var(--card-ink); }
+.arch-card { position: relative; padding: 90px 30px 38px; }
 .arch-frame { position: absolute; inset: 0; overflow: visible; filter: drop-shadow(0 24px 22px rgba(80, 54, 18, .28)); }
 .arch-content { position: relative; display: flex; flex-direction: column; align-items: center; }
 .bism { font-family: var(--arabic); font-weight: 500; font-size: 22px; line-height: 1.9; margin-bottom: 10px; }
-.st-invite .script-title { font-size: 42px; margin: 2px 0 0; }
-.st-invite .caps + .script-title + .caps { margin-bottom: 10px; }
-.person { font-family: var(--script); font-size: 34px; line-height: 1.2; padding: 0 .1em; white-space: nowrap; }
-.qual { font-style: italic; font-size: 17px; color: var(--ink-soft); }
-.parents { font-size: 15.5px; letter-spacing: .02em; margin-top: 6px; color: var(--ink); }
-.with { font-family: var(--script); font-size: 30px; color: var(--gold-ink); margin: 10px 0 4px; line-height: 1; }
+.st-invite .ink { color: var(--card-ink); }
+.st-invite .script-title { font-size: 62px; line-height: .9; margin: 8px 0 14px; padding: 0 .12em .06em; }
+.st-invite .person { font-family: var(--script); font-size: 36px; line-height: 1.15; padding: 0 .1em; white-space: nowrap; }
+.st-invite .qual { font-size: 16px; }
+.st-invite .parents { font-size: 16.5px; line-height: 1.35; margin-top: 3px; }
+.st-invite .with { font-style: italic; font-weight: 500; font-size: 20px; line-height: 1.2; margin: 6px 0 0; }
 
-/* ---------------- in loving memory (inside the invitation card) ---------------- */
-.memory { margin: 8px 0 6px; text-align: center; }
-.memory-pre { font-family: var(--script); font-size: 26px; line-height: 1.2; color: var(--gold-ink); }
-.memory-names { margin-top: 2px; font-size: 18px; font-weight: 600; letter-spacing: .02em; line-height: 1.3; color: #5A4630; }
+/* in loving memory, then a gold ornament where the printed card says "of" */
+.memory { text-align: center; }
+.memory-pre { font-style: italic; font-weight: 500; font-size: 20px; line-height: 1.3; }
+.memory-names { margin-top: 1px; }
+.divider {
+  display: block; width: 80%; height: auto; margin: 9px auto 7px; overflow: visible;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .8)) drop-shadow(0 1.5px 1.5px rgba(90, 60, 20, .28));
+}
 
 /* ---------------- the date ---------------- */
 .st-date { width: 360px; }
@@ -327,11 +334,30 @@ body.opening #gate { opacity: 0; transition: opacity .5s; pointer-events: none; 
 .tile.scratched .foil { opacity: 0; pointer-events: none; }
 .tile-label { margin-top: 8px; font-style: italic; font-size: 15px; color: var(--ink-soft); }
 .date-full {
-  margin-top: 16px; font-size: 22px; font-weight: 600; color: var(--ink);
+  margin-top: 16px;
   opacity: 0; transform: translateY(6px);
   transition: opacity .8s .2s var(--ease), transform .8s .2s var(--ease);
 }
 .st-date.revealed .date-full { opacity: 1; transform: none; }
+.date-day { font-size: 22px; font-weight: 600; color: var(--ink); }
+/* Ring Ceremony 💍 | 9 pm, set in a gold-edged band with the ring as its jewel */
+.ring-line {
+  display: inline-flex; align-items: center; gap: 10px; margin-top: 10px; padding: 7px 20px 7px 18px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #FFFDF7, #F5EBD6);
+  box-shadow: 0 0 0 1px var(--gold-soft), 0 0 0 4px rgba(255, 253, 247, .9), 0 0 0 5px rgba(200, 161, 90, .3), 0 10px 18px -12px rgba(90, 60, 20, .7);
+}
+.ring-line > * { flex-shrink: 0; white-space: nowrap; }
+.ring-name { font-family: var(--script); font-size: 29px; line-height: 1; color: var(--gold-deep); padding: 0 .06em .04em; }
+.ring-gem { display: inline-block; font-size: 23px; line-height: 1; filter: drop-shadow(0 2px 3px rgba(150, 110, 40, .45)); }
+.st-date.revealed .ring-gem { animation: ring-glint 1.4s .7s var(--ease) both; }
+@keyframes ring-glint {
+  0% { transform: scale(.4) rotate(-25deg); opacity: 0; }
+  55% { transform: scale(1.22) rotate(8deg); opacity: 1; }
+  100% { transform: none; }
+}
+.ring-bar { width: 1px; height: 22px; background: linear-gradient(180deg, transparent, var(--gold) 25%, var(--gold) 75%, transparent); }
+.ring-time { font-size: 18px; font-weight: 600; font-variant-caps: all-small-caps; letter-spacing: .1em; color: var(--ink); }
 .st-date.revealed .reveal-all { visibility: hidden; }
 .st-date .reveal-all { margin-top: 2px; font-size: 15px; }
 
@@ -355,11 +381,28 @@ body.opening #gate { opacity: 0; transition: opacity .5s; pointer-events: none; 
 .venue-name { font-size: 25px; font-weight: 600; line-height: 1.2; margin-top: 6px; }
 .venue-addr { font-size: 17.5px; color: var(--ink-soft); margin: 4px 0 16px; }
 .map {
+  position: relative;
   height: 168px; margin: 0 0 18px; border-radius: 6px; overflow: hidden;
   background: #EFE6D6 radial-gradient(circle at 50% 50%, rgba(200, 161, 90, .35) 0 6px, transparent 7px);
   box-shadow: 0 0 0 1px var(--gold-soft);
 }
 .map iframe { width: 100%; height: 100%; border: 0; display: block; pointer-events: none; filter: sepia(.28) saturate(.85) brightness(1.02); }
+/* the whole map opens Google Maps */
+.map-link {
+  position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center;
+  padding-bottom: 10px; border-radius: inherit; text-decoration: none;
+}
+.map-pill {
+  padding: 4px 14px; border-radius: 999px; font-style: italic; font-size: 14.5px; color: var(--gold-deep);
+  background: rgba(255, 253, 247, .94); box-shadow: 0 0 0 1px var(--gold-soft), 0 6px 14px -8px rgba(90, 60, 20, .6);
+  transition: transform .2s var(--ease);
+}
+.map-link:hover .map-pill { transform: translateY(-1px); }
+.map-link:focus-visible { outline-offset: -4px; }
+
+/* ---------------- fireworks over the date ---------------- */
+.fireworks { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; transition: opacity .6s; }
+.fireworks.done { opacity: 0; }
 
 /* ---------------- dua ---------------- */
 .st-dua { width: 400px; }

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { CSS3DObject } from 'three/addons/CSS3DRenderer.js';
 import { archCardPath } from './arch.js';
+import { primeAudio } from './fireworks.js';
 
 export const EVENT = {
   title: 'Mehfil-e-Mangni of Owaisuddin & Rumaisa',
@@ -75,6 +76,11 @@ function paintFoil(cv) {
   g.fillText('\u2726', w / 2, h / 2);
 }
 
+// Each tile gives way after three scratches or taps. Every stroke also sweeps a band of foil away, so the
+// progress shows however short the scratch was: the first clears the top, the second the bottom, and the
+// third lifts the rest. Scratching most of a tile clean by hand reveals it too.
+const BANDS = [0.2, 0.8];
+
 function setupScratch(section, onAllRevealed) {
   const tiles = [...section.querySelectorAll('.tile')];
   let done = 0;
@@ -93,21 +99,35 @@ function setupScratch(section, onAllRevealed) {
     cv.width = 176; cv.height = 192;
     const g = cv.getContext('2d', { willReadFrequently: true });
     paintFoil(cv);
-    let drawing = false, last = null, n = 0;
+    let drawing = false, last = null, n = 0, strokes = 0;
     const at = (e) => ({ x: (e.offsetX * cv.width) / (cv.clientWidth || 88), y: (e.offsetY * cv.height) / (cv.clientHeight || 96) });
-    const cut = (a, b) => {
+    const cut = (a, b, width = 50) => {
       g.globalCompositeOperation = 'destination-out';
-      g.lineCap = 'round'; g.lineWidth = 46;
+      g.lineCap = 'round'; g.lineWidth = width;
       g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
+    };
+    const sweep = (k) => {
+      const y = BANDS[k] * cv.height, t0 = performance.now();
+      const wave = (x) => ({ x, y: y + Math.sin(x * 0.08 + k * 2.4) * 8 });
+      let x0 = -24;
+      const run = (now) => {
+        const t = Math.min(1, (now - t0) / 280);
+        const x1 = -24 + (1 - (1 - t) * (1 - t)) * (cv.width + 48);
+        for (let x = x0; x < x1; x += 5) cut(wave(x), wave(Math.min(x + 5, x1)), 72);
+        x0 = x1;
+        if (t < 1) requestAnimationFrame(run);
+      };
+      requestAnimationFrame(run);
     };
     const check = () => {
       const data = g.getImageData(0, 0, cv.width, cv.height).data;
       let clear = 0, total = 0;
       for (let i = 3; i < data.length; i += 4 * 9) { total++; if (data[i] < 40) clear++; }
-      if (clear / total > 0.48) reveal(tile);
+      if (clear / total > 0.6) reveal(tile);
     };
     cv.addEventListener('pointerdown', (e) => {
-      drawing = true; last = at(e); cut(last, last);
+      primeAudio();
+      drawing = true; last = at(e); cut(last, last, 58);
       cv.setPointerCapture?.(e.pointerId);
       e.preventDefault();
     });
@@ -116,11 +136,17 @@ function setupScratch(section, onAllRevealed) {
       const p = at(e); cut(last, p); last = p;
       if (++n % 5 === 0) check();
     });
-    const stop = () => { if (drawing) { drawing = false; check(); } };
+    const stop = () => {
+      if (!drawing) return;
+      drawing = false;
+      if (++strokes >= 3) return reveal(tile);
+      sweep(strokes - 1);
+      check();
+    };
     cv.addEventListener('pointerup', stop);
     cv.addEventListener('pointercancel', stop);
   }
-  section.querySelector('.reveal-all').addEventListener('click', () => tiles.forEach(reveal));
+  section.querySelector('.reveal-all').addEventListener('click', () => { primeAudio(); tiles.forEach(reveal); });
 }
 
 /* ---------------- countdown ---------------- */

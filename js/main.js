@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { CSS3DRenderer } from 'three/addons/CSS3DRenderer.js';
 import { buildWorld, LAYOUT, bayZ } from './world.js';
-import { Envelope } from './envelope.js';
+import { Envelope, OPENING } from './envelope.js';
+import { launchFireworks } from './fireworks.js';
 import { initCardBehaviours, placeCards, loadMap } from './cards.js';
-import { initMusic, playMusic, offerMusic } from './music.js';
+import { initMusic, playMusic, offerMusic, musicPaused } from './music.js';
 import { initFlorals, throwFlowers } from './florals.js';
 
 const $ = (s) => document.querySelector(s);
@@ -115,13 +116,23 @@ async function start() {
   const VENUE = STATIONS.findIndex((s) => s.key === 'venue');
   const envelope = new Envelope({ scene, world, quality });
 
-  const state = { phase: 'sealed', p: 0, target: 0, dir: 1, touched: false };
+  const state = { phase: 'sealed', p: 0, target: 0, touched: false };
   const pointer = new THREE.Vector2(), pointerSmooth = new THREE.Vector2();
 
   const behaviours = initCardBehaviours({
     onDateRevealed: () => {
       const it = cards.items[STATIONS.findIndex((st) => st.key === 'date')];
       world.burst(it.anchor.clone().add(new THREE.Vector3(0, 0.4, 0.3)), { count: 220, speed: 2.1, spread: 1.2, up: 0.7 });
+      if (reduced) return;
+      // each shell that bursts briefly lights up the courtyard too
+      launchFireworks({
+        sound: !musicPaused(),
+        onBurst: (strength) => {
+          const gsap = window.gsap;
+          gsap.killTweensOf(renderer, 'toneMappingExposure');
+          gsap.fromTo(renderer, { toneMappingExposure: 1 + 0.22 * strength }, { toneMappingExposure: 1, duration: 0.9, ease: 'power2.out' });
+        },
+      });
     },
     onReplay: () => { location.href = location.pathname; },
   });
@@ -205,9 +216,9 @@ async function start() {
     tl.to(fly, {
       p: stationIndex(0), duration: reduced ? 0.8 : 3.2, ease: 'power2.inOut',
       onUpdate: () => { state.p = state.target = fly.p; },
-    }, reduced ? 0.3 : 2.5);
-    if (!reduced) tl.to(renderer, { toneMappingExposure: 1.22, duration: 0.8, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 2.1);
-    tl.call(throwFlowers, null, reduced ? 0.3 : 2.3);
+    }, reduced ? 0.6 : OPENING.fly);
+    if (!reduced) tl.to(renderer, { toneMappingExposure: 1.22, duration: 0.8, yoyo: true, repeat: 1, ease: 'sine.inOut' }, OPENING.light + 0.5);
+    tl.call(throwFlowers, null, reduced ? 0.6 : OPENING.light + 1.6);
     tl.call(() => {
       state.phase = 'journey';
       envelope.dispose();
@@ -226,61 +237,73 @@ async function start() {
   $('#open-btn').addEventListener('click', openEnvelope);
 
 
-  /* input */
-  let snapTimer = 0;
+  /* input: one scroll or swipe moves exactly one station */
   const firstMove = () => {
     if (state.touched) return;
     state.touched = true;
     $('#scroll-hint').classList.add('gone');
   };
-  function nudge(delta) {
-    if (state.phase !== 'journey') return;
-    if (reduced) {
-      if (Math.abs(delta) < 0.25 || nudge.lock) return;
-      nudge.lock = true; setTimeout(() => (nudge.lock = false), 700);
-      firstMove();
-      return goTo(nearestStation() + Math.sign(delta));
-    }
+  const step = (dir) => {
+    if (state.phase !== 'journey' || !dir) return;
     firstMove();
-    state.dir = Math.sign(delta) || state.dir;
-    state.target = Math.max(stationIndex(0), Math.min(LAST, state.target + delta));
-    clearTimeout(snapTimer);
-    snapTimer = setTimeout(snap, 170);
-  }
-  function snap() {
-    const s = (state.target - 1) / 2;
-    const fl = Math.floor(s), fr = s - fl;
-    if (fr < 0.001) return;
-    const i = state.dir > 0 ? (fr > 0.16 ? fl + 1 : fl) : (fr < 0.84 ? fl : fl + 1);
-    goTo(i);
-  }
+    goTo(nearestStation() + dir);
+  };
   const blocked = (e) => !!e.target.closest?.('.foil, input, textarea, select');
 
+  // A wheel or trackpad gesture is a run of events with no pause longer than 220 ms. Only the first 50 px of a
+  // gesture count; the rest of it, including a trackpad's momentum tail, is ignored. A sharp surge on top of a
+  // fading tail is a new flick, so it counts as a new gesture once the last step has had time to land.
+  const wheel = { acc: 0, last: 0, prev: 0, armed: true, lockUntil: 0 };
   addEventListener('wheel', (e) => {
     if (blocked(e)) return;
     e.preventDefault();
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
     const dy = e.deltaY * unit;
     if (state.phase === 'sealed') { if (dy > 20) openEnvelope(); return; }
-    nudge(Math.max(-1.2, Math.min(1.2, dy * 0.0042)));
+    const now = performance.now(), mag = Math.abs(dy);
+    // nothing counts until the camera has arrived at the station it is heading for
+    if (Math.abs(state.target - state.p) > 0.3) { wheel.armed = false; wheel.last = now; wheel.prev = mag; return; }
+    const fresh = now - wheel.last > 220 || (now > wheel.lockUntil && mag > 30 && mag > wheel.prev * 2.5);
+    wheel.last = now; wheel.prev = mag;
+    if (fresh) { wheel.acc = 0; wheel.armed = true; }
+    if (!wheel.armed) return;
+    wheel.acc += dy;
+    if (Math.abs(wheel.acc) >= 50) {
+      wheel.armed = false;
+      wheel.lockUntil = now + 700;
+      step(Math.sign(wheel.acc));
+    }
   }, { passive: false });
 
-  let touchY = null, touchStartY = 0;
+  // A swipe pulls the camera a little way as the finger moves, then on release either carries on to the next
+  // station or settles back, however hard the flick.
+  let drag = null;
   addEventListener('touchstart', (e) => {
-    if (blocked(e)) { touchY = null; return; }
-    touchY = touchStartY = e.touches[0].clientY;
+    if (blocked(e) || e.touches.length > 1) { drag = null; return; }
+    drag = { y0: e.touches[0].clientY, t0: performance.now(), dy: 0, from: nearestStation() };
   }, { passive: true });
   addEventListener('touchmove', (e) => {
-    if (touchY === null) return;
-    const y = e.touches[0].clientY;
+    if (!drag) return;
+    drag.dy = drag.y0 - e.touches[0].clientY;
     if (state.phase === 'sealed') {
-      if (touchStartY - y > 40) { touchY = null; openEnvelope(); }
+      if (drag.dy > 40) { drag = null; openEnvelope(); }
       return;
     }
-    nudge((touchY - y) * 0.0085);
-    touchY = y;
+    if (state.phase !== 'journey' || reduced) return;
+    const pull = Math.max(-0.4, Math.min(0.4, drag.dy * 0.0035));
+    state.target = Math.max(stationIndex(0), Math.min(LAST, stationIndex(drag.from) + pull));
   }, { passive: true });
-  addEventListener('touchend', () => { if (touchY !== null && state.phase === 'journey' && !reduced) { clearTimeout(snapTimer); snap(); } touchY = null; });
+  const endDrag = () => {
+    if (!drag) return;
+    const { dy, t0, from } = drag;
+    drag = null;
+    if (state.phase !== 'journey') return;
+    const flick = Math.abs(dy) > 18 && Math.abs(dy) / (performance.now() - t0) > 0.35;
+    const dir = Math.abs(dy) > 50 || flick ? Math.sign(dy) : 0;
+    if (dir) { firstMove(); goTo(from + dir); } else if (!reduced) goTo(from);
+  };
+  addEventListener('touchend', endDrag);
+  addEventListener('touchcancel', endDrag);
 
   addEventListener('keydown', (e) => {
     if (state.phase !== 'journey') return;

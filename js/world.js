@@ -176,7 +176,8 @@ const WaterShader = {
     tDiffuse: { value: null },
     textureMatrix: { value: null },
     time: { value: 0 },
-    tint: { value: new THREE.Color('#D9C7A1') },
+    deep: { value: new THREE.Color('#13628E') },
+    shallow: { value: new THREE.Color('#62B8D0') },
   },
   vertexShader: /* glsl */`
     uniform mat4 textureMatrix;
@@ -191,7 +192,7 @@ const WaterShader = {
       #include <fog_vertex>
     }`,
   fragmentShader: /* glsl */`
-    uniform sampler2D tDiffuse; uniform float time; uniform vec3 tint;
+    uniform sampler2D tDiffuse; uniform float time; uniform vec3 deep; uniform vec3 shallow;
     varying vec4 vUv; varying vec3 vWorld;
     #include <fog_pars_fragment>
     void main() {
@@ -202,8 +203,12 @@ const WaterShader = {
       vec4 uv = vUv;
       uv.xy += w * uv.w;
       vec3 refl = texture2DProj(tDiffuse, uv).rgb;
+      // clear blue water: deeper down the middle, lighter over the shallow edges, with soft light ripples
       float edge = smoothstep(1.3, 0.9, abs(vWorld.x));
-      vec3 col = mix(tint, refl, 0.72 * edge + 0.1);
+      vec3 water = mix(shallow, deep, edge);
+      float rip = sin(vWorld.z * 5.0 + time * 1.3 + sin(vWorld.x * 4.0 + time * 0.9) * 1.6) * 0.5 + 0.5;
+      water += vec3(0.04, 0.09, 0.1) * rip * rip * edge;
+      vec3 col = mix(water, refl * vec3(0.8, 0.93, 1.0), 0.42 * edge + 0.08);
       gl_FragColor = vec4(col, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>

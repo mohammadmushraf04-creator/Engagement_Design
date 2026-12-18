@@ -4,7 +4,7 @@
 export const SONG = { id: 'w1sqYgnwEqI', start: 195, end: 240 };
 
 const $ = (s) => document.querySelector(s);
-let player = null, wanted = false;
+let player = null, wanted = false, paused = false;
 
 function loadApi() {
   return new Promise((resolve) => {
@@ -37,7 +37,7 @@ function onStateChange(e) {
 // Start loading YouTube early so the song is ready by the time the envelope is opened.
 export function initMusic() {
   $('#music').addEventListener('click', () => {
-    if (player?.getPlayerState?.() === window.YT?.PlayerState.PLAYING) { wanted = false; player.pauseVideo(); }
+    if (player?.getPlayerState?.() === window.YT?.PlayerState.PLAYING) { wanted = false; paused = true; player.pauseVideo(); }
     else playMusic();
   });
   loadApi().then((ok) => {
@@ -51,6 +51,7 @@ export function initMusic() {
 export function playMusic() {
   if (!$('#song')) return;
   wanted = true;
+  paused = false;
   $('#music').hidden = false;
   player?.playVideo?.();
 }
@@ -59,3 +60,6 @@ export function playMusic() {
 export function offerMusic() {
   if ($('#song')) $('#music').hidden = false;
 }
+
+// True once the guest has paused the music themselves; other sounds stay quiet too while it is paused.
+export const musicPaused = () => paused;
