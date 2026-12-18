@@ -25,6 +25,36 @@ export function rng(seed = 7) {
   return () => (s = (s * 16807) % 2147483647) / 2147483647;
 }
 
+// Shafts of light fanning out from the centre, for the light that pours out of the opening envelope.
+export function raysTexture(size = 512, count = 26) {
+  const c = canvas(size, size);
+  const g = c.getContext('2d');
+  const r = size / 2;
+  const rand = rng(31);
+  g.translate(r, r);
+  g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < count; i++) {
+    const a = (i / count) * Math.PI * 2 + (rand() - 0.5) * 0.18;
+    const half = 0.025 + rand() * 0.05;
+    const len = r * (0.7 + rand() * 0.3);
+    const gr = g.createLinearGradient(0, 0, Math.cos(a) * len, Math.sin(a) * len);
+    gr.addColorStop(0, `rgba(255, 236, 190, ${0.55 + rand() * 0.35})`);
+    gr.addColorStop(1, 'rgba(255, 200, 110, 0)');
+    g.fillStyle = gr;
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.lineTo(Math.cos(a - half) * len, Math.sin(a - half) * len);
+    g.lineTo(Math.cos(a + half) * len, Math.sin(a + half) * len);
+    g.closePath();
+    g.fill();
+  }
+  g.globalCompositeOperation = 'destination-in';
+  const fade = g.createRadialGradient(0, 0, 0, 0, 0, r);
+  fade.addColorStop(0, 'rgba(0,0,0,1)'); fade.addColorStop(0.55, 'rgba(0,0,0,0.6)'); fade.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = fade; g.fillRect(-r, -r, size, size);
+  return toTexture(c);
+}
+
 function blurInto(c, px) {
   const tmp = canvas(c.width, c.height);
   const t = tmp.getContext('2d');
