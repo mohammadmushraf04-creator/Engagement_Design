@@ -4,6 +4,7 @@ import { buildWorld, LAYOUT, bayZ } from './world.js';
 import { Envelope } from './envelope.js';
 import { initCardBehaviours, placeCards, loadMap } from './cards.js';
 import { initMusic, playMusic, offerMusic } from './music.js';
+import { initFlorals, throwFlowers } from './florals.js';
 
 const $ = (s) => document.querySelector(s);
 const body = document.body;
@@ -50,13 +51,14 @@ function flatMode() {
   body.classList.remove('is-loading');
   initCardBehaviours({ onReplay: () => scrollTo({ top: 0, behavior: 'smooth' }) });
   loadMap();
-  $('#open-btn').addEventListener('click', () => { body.classList.add('opened'); playMusic(); }, { once: true });
+  $('#open-btn').addEventListener('click', () => { body.classList.add('opened'); playMusic(); throwFlowers(); }, { once: true });
 }
 
 /* ---------------- 3D ---------------- */
 
 async function start() {
   initMusic();
+  initFlorals();
   await fontsReady();
   if (!webglAvailable() || params.has('flat')) return flatMode();
 
@@ -201,10 +203,11 @@ async function start() {
     const tl = envelope.open({ reduced });
     const fly = { p: 0 };
     tl.to(fly, {
-      p: stationIndex(0), duration: reduced ? 0.8 : 3.1, ease: 'power2.inOut',
+      p: stationIndex(0), duration: reduced ? 0.8 : 3.2, ease: 'power2.inOut',
       onUpdate: () => { state.p = state.target = fly.p; },
-    }, reduced ? 0.3 : 1.0);
-    if (!reduced) tl.to(renderer, { toneMappingExposure: 1.22, duration: 0.7, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 0.5);
+    }, reduced ? 0.3 : 2.5);
+    if (!reduced) tl.to(renderer, { toneMappingExposure: 1.22, duration: 0.8, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 2.1);
+    tl.call(throwFlowers, null, reduced ? 0.3 : 2.3);
     tl.call(() => {
       state.phase = 'journey';
       envelope.dispose();
