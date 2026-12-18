@@ -345,7 +345,7 @@ export function sealTextures(px = 1024) {
 
   // solid gold wax body
   const wax = g.createRadialGradient(c * 0.78, c * 0.7, c * 0.05, c, c, c * 1.02);
-  wax.addColorStop(0, '#F0CF7E'); wax.addColorStop(0.45, '#DDB255'); wax.addColorStop(0.8, '#C69638'); wax.addColorStop(1, '#9A6E22');
+  wax.addColorStop(0, '#E4BF68'); wax.addColorStop(0.45, '#D5A94D'); wax.addColorStop(0.8, '#C29236'); wax.addColorStop(1, '#97691F');
   g.fillStyle = wax; g.fillRect(0, 0, px, px);
   h.fillStyle = '#7a7a7a'; h.fillRect(0, 0, px, px);
   e.fillStyle = '#000'; e.fillRect(0, 0, px, px);
@@ -376,14 +376,27 @@ export function sealTextures(px = 1024) {
   // inner raised ring
   raised((ctx) => ring(ctx, c * 0.742, c * 0.02, ctx.strokeStyle), c * 0.25, c * 1.75);
 
-  // Bismillah
-  const fit = fitBismillah(g, c * 1.2, c * 0.62);
-  const baseY = c + (fit.asc - fit.desc) / 2 + c * 0.02;
-  g.textAlign = h.textAlign = e.textAlign = 'center';
-  for (const ctx of [h, e]) ctx.font = g.font;
-  raised((ctx) => ctx.fillText(BISMILLAH, c, baseY), baseY - fit.asc, baseY + fit.desc);
+  // Bismillah in two lines of classical script, as on a stamped gold seal
+  const L1 = 'بســم الله', L2 = 'الرحمن الرحيم', step = 0.74, tall = 1.16;
+  const sealFont = (s) => '700 ' + s + 'px "Amiri", "Markazi Text", serif';
+  g.font = sealFont(100);
+  const tw = Math.max(g.measureText(L1).width, g.measureText(L2).width);
+  const ta = g.measureText(L1).actualBoundingBoxAscent, td = g.measureText(L2).actualBoundingBoxDescent;
+  const size = Math.min(c * 1.3 / tw, c * 1.16 / ((ta + 100 * step + td) * tall)) * 100, k = size / 100;
+  const blockH = (ta + 100 * step + td) * k * tall;
+  for (const ctx of [g, h, e]) { ctx.font = sealFont(size); ctx.textAlign = 'center'; ctx.direction = 'rtl'; ctx.lineJoin = 'round'; }
+  // the two lines, stretched a little taller like Thuluth lettering
+  const words = (ctx, dy = 0, stroke = false) => {
+    ctx.save(); ctx.translate(c, c - blockH / 2 + dy); ctx.scale(1, tall);
+    const y1 = ta * k, y2 = y1 + size * step;
+    if (stroke) { ctx.strokeText(L1, 0, y1); ctx.strokeText(L2, 0, y2); } else { ctx.fillText(L1, 0, y1); ctx.fillText(L2, 0, y2); }
+    ctx.restore();
+  };
+  // a darker pressed edge around the letters, then the raised lettering on top
+  g.save(); g.strokeStyle = 'rgba(96, 62, 14, 0.55)'; g.lineWidth = c * 0.014; words(g, c * 0.006, true); g.restore();
+  raised((ctx) => words(ctx), c - blockH / 2, c + blockH / 2);
 
-  // four small ornaments at the top, bottom and sides, as on a stamped seal
+  // four ornaments at the top, bottom and sides, as on a stamped seal
   const ornament = (ctx, x, y, r) => {
     ctx.beginPath();
     for (let k = 0; k < 4; k++) {
@@ -399,11 +412,9 @@ export function sealTextures(px = 1024) {
       ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * 0.46, y + Math.sin(a) * r * 0.46, r * 0.12, 0, Math.PI * 2); ctx.fill();
     }
   };
-  const side = Math.min(c * 0.64, Math.max(c * 0.58, fit.width / 2 + c * 0.1));
-  const vert = Math.min(c * 0.6, Math.max(c * 0.5, (fit.asc + fit.desc) / 2 + c * 0.14));
   raised((ctx) => {
-    ornament(ctx, c, c - vert, c * 0.075); ornament(ctx, c, c + vert, c * 0.075);
-    ornament(ctx, c - side, c, c * 0.065); ornament(ctx, c + side, c, c * 0.065);
+    ornament(ctx, c, c - c * 0.65, c * 0.085); ornament(ctx, c, c + c * 0.65, c * 0.085);
+    ornament(ctx, c - c * 0.665, c, c * 0.07); ornament(ctx, c + c * 0.665, c, c * 0.07);
   }, c * 0.3, c * 1.7);
   blurInto(hgt, c * 0.006);
 
