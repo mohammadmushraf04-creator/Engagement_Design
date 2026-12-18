@@ -282,8 +282,8 @@ body.opening #gate { opacity: 0; transition: opacity .5s; pointer-events: none; 
 .hero-pre, .hero-of { font-style: italic; font-weight: 500; font-size: 24px; color: #6B4A17; }
 .hero-title { font-family: var(--script-hero); font-size: 62px; line-height: 1.3; padding: 0 .18em; }
 .hero-of { margin: 0 0 2px; }
-.hero-names { font-family: var(--script-hero); font-size: 74px; line-height: 1.12; display: flex; flex-direction: column; align-items: center; padding: 0 .22em; }
-.hero-names .amp { font-size: 50px; line-height: 1.05; }
+.hero-names { font-family: var(--script-hero); font-size: 54px; line-height: 1.12; display: flex; flex-direction: column; align-items: center; padding: 0 .22em; white-space: nowrap; }
+.hero-names .amp { font-size: 42px; line-height: 1.05; }
 
 /* ---------------- invitation (arch card) ---------------- */
 .st-invite { width: 380px; }
@@ -446,29 +446,18 @@ body.flat .gate-ring { display: none; }
   .gate-ring { opacity: .8; }
 }
 
-/* Welcome slide florals: Bismillah written in, a gold ring drawn around the names, bouquets blooming on it */
-.hero-bism {
-  font-family: "Aref Ruqaa", var(--arabic); font-size: 34px; line-height: 1.5; color: #6B4A17; direction: rtl;
-  clip-path: inset(0 0 0 100%);
-}
+/* Welcome slide florals: vintage bouquets blooming beneath the names */
 .hero-wreath { position: relative; width: 400px; height: 380px; margin: 6px auto 40px; display: grid; place-items: center; }
 .hero-wreath .hero-names { position: relative; z-index: 1; }
 .wreath { position: absolute; left: -7.5%; top: -2.63%; width: 115%; height: 115.8%; overflow: visible; pointer-events: none; }
 body.flat .hero-wreath { width: min(400px, 86vw); height: calc(min(400px, 86vw) * .95); }
-body.flat .hero-wreath .hero-names { font-size: min(74px, 16vw); }
-body.flat .hero-bism { font-size: min(34px, 7.4vw); }
-.wreath .ring { stroke-dasharray: 1; stroke-dashoffset: 1; }
+body.flat .hero-wreath .hero-names { font-size: min(54px, 10.5vw); }
 .wreath .bloom { transform-box: fill-box; transform-origin: center; transform: scale(0) rotate(-60deg); opacity: 0; }
 .wreath .grow { transform: scale(0); opacity: 0; }
 .wreath .vine { clip-path: inset(0 0 100% 0); }
-.st-hero.is-live .hero-bism, body.flat.opened .hero-bism { animation: bism-write 1.8s ease-in-out .15s forwards; }
-.st-hero.is-live .wreath .ring, body.flat.opened .wreath .ring { animation: ring-draw 1.6s var(--ease) .35s forwards; }
-.st-hero.is-live .wreath .ring2, body.flat.opened .wreath .ring2 { animation-delay: .6s; }
 .st-hero.is-live .wreath .bloom, body.flat.opened .wreath .bloom { animation: bloom 1.2s cubic-bezier(.2, .8, .25, 1.15) var(--d, 1s) forwards; }
 .st-hero.is-live .wreath .grow, body.flat.opened .wreath .grow { animation: grow .9s var(--ease) var(--d, 1s) forwards; }
 .st-hero.is-live .wreath .vine, body.flat.opened .wreath .vine { animation: vine 1.4s ease-out var(--d, 1s) forwards; }
-@keyframes bism-write { to { clip-path: inset(0 0 0 0); } }
-@keyframes ring-draw { to { stroke-dashoffset: 0; } }
 @keyframes bloom { 60% { opacity: 1; } to { transform: none; opacity: 1; } }
 @keyframes grow { to { transform: none; opacity: 1; } }
 @keyframes vine { to { clip-path: inset(0 0 0 0); } }
@@ -511,8 +500,7 @@ body.flat .hero-bism { font-size: min(34px, 7.4vw); }
 .flower-toss span { position: absolute; left: 50%; top: 50%; filter: drop-shadow(0 6px 8px rgba(90, 62, 22, .18)); }
 .flower-toss svg { width: 100%; height: 100%; overflow: visible; }
 @media (prefers-reduced-motion: reduce) {
-  .hero-bism, .wreath .vine { clip-path: none; animation: none !important; }
-  .wreath .ring { stroke-dashoffset: 0; animation: none !important; }
+  .wreath .vine { clip-path: none; animation: none !important; }
   .wreath .bloom, .wreath .grow { transform: none; opacity: 1; animation: none !important; }
   .butterfly { display: none; }
 }
