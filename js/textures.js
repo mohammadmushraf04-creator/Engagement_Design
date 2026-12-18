@@ -382,7 +382,7 @@ export function sealTextures(px = 1024) {
   g.font = sealFont(100);
   const tw = Math.max(g.measureText(L1).width, g.measureText(L2).width);
   const ta = g.measureText(L1).actualBoundingBoxAscent, td = g.measureText(L2).actualBoundingBoxDescent;
-  const size = Math.min(c * 1.3 / tw, c * 1.16 / ((ta + 100 * step + td) * tall)) * 100, k = size / 100;
+  const size = Math.min(c * 0.95 / tw, c * 0.85 / ((ta + 100 * step + td) * tall)) * 100, k = size / 100;
   const blockH = (ta + 100 * step + td) * k * tall;
   for (const ctx of [g, h, e]) { ctx.font = sealFont(size); ctx.textAlign = 'center'; ctx.direction = 'rtl'; ctx.lineJoin = 'round'; }
   // the two lines, stretched a little taller like Thuluth lettering

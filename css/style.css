@@ -10,7 +10,7 @@
   --ink: #4B3A28;
   --ink-soft: #6E5B45;
   --script: "Pinyon Script", "Snell Roundhand", cursive;
-  --script-hero: "Parisienne", "Pinyon Script", "Snell Roundhand", cursive;
+  --script-hero: "Pinyon Script", "Snell Roundhand", cursive;
   --serif: "Cormorant Garamond", "Cormorant", Garamond, Georgia, serif;
   --arabic: "Markazi Text", "Amiri", serif;
   --ease: cubic-bezier(.22, .7, .2, 1);
@@ -294,39 +294,15 @@ body.opening #gate { opacity: 0; transition: opacity .5s; pointer-events: none; 
 .bism { font-family: var(--arabic); font-weight: 500; font-size: 22px; line-height: 1.9; margin-bottom: 10px; }
 .st-invite .script-title { font-size: 42px; margin: 2px 0 0; }
 .st-invite .caps + .script-title + .caps { margin-bottom: 10px; }
-.person { font-family: var(--script); font-size: 38px; line-height: 1.2; padding: 0 .15em; }
+.person { font-family: var(--script); font-size: 34px; line-height: 1.2; padding: 0 .1em; white-space: nowrap; }
 .qual { font-style: italic; font-size: 17px; color: var(--ink-soft); }
 .parents { font-size: 15.5px; letter-spacing: .02em; margin-top: 6px; color: var(--ink); }
 .with { font-family: var(--script); font-size: 30px; color: var(--gold-ink); margin: 10px 0 4px; line-height: 1; }
 
-/* ---------------- memory plaque ---------------- */
-.st-memory { width: 380px; }
-.plaque {
-  position: relative;
-  padding: 34px 26px 40px;
-  background:
-    linear-gradient(115deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, 0) 40%),
-    repeating-linear-gradient(118deg, rgba(190, 168, 130, 0) 0 34px, rgba(190, 168, 130, .12) 34px 35px, rgba(190, 168, 130, 0) 35px 71px),
-    linear-gradient(160deg, #FCF8F1, #EEE4D3);
-  border-radius: 2px;
-  box-shadow:
-    0 0 0 1px #D8BD84,
-    0 0 0 5px #F6EFE3,
-    0 0 0 6px rgba(200, 161, 90, .6),
-    0 30px 40px -26px rgba(80, 54, 18, .5);
-}
-.st-memory .script-title { font-size: 38px; }
-.memory-names {
-  margin-top: 10px;
-  font-size: 23px; font-weight: 600; letter-spacing: .02em; line-height: 1.3;
-  color: #5A4630;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, .9), 0 -1px 0 rgba(120, 90, 50, .18);
-}
-.plaque-star {
-  position: absolute; left: 50%; bottom: 14px; width: 14px; height: 14px; transform: translateX(-50%);
-  background: var(--gold);
-  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-}
+/* ---------------- in loving memory (inside the invitation card) ---------------- */
+.memory { margin: 8px 0 6px; text-align: center; }
+.memory-pre { font-family: var(--script); font-size: 26px; line-height: 1.2; color: var(--gold-ink); }
+.memory-names { margin-top: 2px; font-size: 18px; font-weight: 600; letter-spacing: .02em; line-height: 1.3; color: #5A4630; }
 
 /* ---------------- the date ---------------- */
 .st-date { width: 360px; }
@@ -426,7 +402,7 @@ body.flat .flat-seal {
   width: 190px; height: 190px; border-radius: 50%;
   background: radial-gradient(circle at 38% 32%, #F8DE92, #E3BA5C 45%, #C69638 80%, #9A6E22);
   box-shadow: inset 0 0 0 9px rgba(255, 236, 170, .35), inset 0 0 0 12px rgba(110, 72, 18, .3), 0 20px 40px -20px rgba(80, 54, 18, .6);
-  font-family: var(--arabic); font-size: 26px; color: #FFF0C4; text-shadow: 0 2px 2px rgba(80, 50, 10, .55);
+  font-family: var(--arabic); font-size: 19px; color: #FFF0C4; text-shadow: 0 2px 2px rgba(80, 50, 10, .55);
   pointer-events: none;
 }
 body.flat .gate-hint { top: calc(50% + 140px); }

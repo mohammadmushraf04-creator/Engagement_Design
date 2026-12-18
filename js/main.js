@@ -17,7 +17,6 @@ const L = LAYOUT.cardInset;
 const STATIONS = [
   { key: 'hero', pos: [0, 4.75, LAYOUT.gateZ + 0.3], yaw: 0, dist: 10.5, camDy: -1.35, fill: 0.84, fillH: 0.55, maxW: 4.9 },
   { key: 'invite', pos: [-L, 2.95, bayZ(2)], yaw: Math.PI / 2, dist: 4.3, fill: 0.86, fillH: 0.86, maxW: 2.6, chains: true },
-  { key: 'memory', pos: [L, 3.0, bayZ(5)], yaw: -Math.PI / 2, dist: 4.3, fill: 0.84, fillH: 0.6, maxW: 2.6, chains: true },
   { key: 'date', pos: [0, 2.6, -44], yaw: 0, dist: 4.3, fill: 0.88, fillH: 0.8, maxW: 3.0, after: { x: 0, dy: 1.7 } },
   { key: 'countdown', pos: [-L, 3.0, bayZ(10)], yaw: Math.PI / 2, dist: 4.3, fill: 0.88, fillH: 0.6, maxW: 2.6, chains: true },
   { key: 'venue', pos: [L, 2.95, bayZ(13)], yaw: -Math.PI / 2, dist: 4.3, fill: 0.86, fillH: 0.86, maxW: 2.6, chains: true },
@@ -121,7 +120,7 @@ async function start() {
 
   const behaviours = initCardBehaviours({
     onDateRevealed: () => {
-      const it = cards.items[3];
+      const it = cards.items[STATIONS.findIndex((st) => st.key === 'date')];
       world.burst(it.anchor.clone().add(new THREE.Vector3(0, 0.4, 0.3)), { count: 220, speed: 2.1, spread: 1.2, up: 0.7 });
     },
     onReplay: () => { location.href = location.pathname; },
