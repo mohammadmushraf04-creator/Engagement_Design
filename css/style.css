@@ -298,6 +298,15 @@ body.opening #gate { opacity: 0; transition: opacity .5s; pointer-events: none; 
 .st-invite .ink { color: var(--card-ink); }
 .st-invite .script-title { font-size: 62px; line-height: .9; margin: 8px 0 14px; padding: 0 .12em .06em; }
 .st-invite .person { font-family: var(--script); font-size: 36px; line-height: 1.15; padding: 0 .1em; white-space: nowrap; }
+/* the couple's names in the title's script, in burnished gold; a hairline stroke gives the script the weight of the printed names */
+.st-invite .gold-name {
+  color: #A07A34;
+  background: linear-gradient(100deg, #7A5620 0%, #A47D35 28%, #CFA75A 50%, #A47D35 72%, #7A5620 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: .4px rgba(122, 86, 32, .6);
+  filter: drop-shadow(0 1px 0 rgba(255, 250, 235, .9));
+}
 .st-invite .qual { font-size: 16px; }
 .st-invite .parents { font-size: 16.5px; line-height: 1.35; margin-top: 3px; }
 .st-invite .with { font-style: italic; font-weight: 500; font-size: 20px; line-height: 1.2; margin: 6px 0 0; }
