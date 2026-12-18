@@ -10,6 +10,7 @@
   --ink: #4B3A28;
   --ink-soft: #6E5B45;
   --script: "Pinyon Script", "Snell Roundhand", cursive;
+  --script-hero: "Imperial Script", "Pinyon Script", "Snell Roundhand", cursive;
   --serif: "Cormorant Garamond", "Cormorant", Garamond, Georgia, serif;
   --arabic: "Markazi Text", "Amiri", serif;
   --ease: cubic-bezier(.22, .7, .2, 1);
@@ -262,14 +263,27 @@ body.opening #gate { opacity: 0; transition: opacity .5s; pointer-events: none; 
 /* ---------------- hero ---------------- */
 .st-hero { width: 470px; }
 .hero-veil {
-  padding: 46px 20px 54px;
-  background: radial-gradient(closest-side, rgba(251, 248, 242, .94), rgba(251, 248, 242, .78) 62%, rgba(251, 248, 242, 0));
+  padding: 40px 18px 50px;
+  background: radial-gradient(farthest-side, rgba(255, 253, 248, .985), rgba(255, 253, 248, .95) 60%, rgba(255, 253, 248, .7) 82%, rgba(255, 253, 248, 0));
 }
-.hero-pre, .hero-of { font-style: italic; font-size: 23px; color: var(--ink-soft); }
-.hero-title { font-family: var(--script); font-size: 60px; line-height: 1.25; padding: 0 .15em; }
-.hero-of { margin: 2px 0 4px; }
-.hero-names { font-family: var(--script); font-size: 64px; line-height: 1.05; display: flex; flex-direction: column; align-items: center; padding: 0 .2em; }
-.hero-names .amp { font-size: 40px; line-height: 1.1; }
+/* Welcome slide: deep maroon script with gold accents, the classic Hyderabadi wedding pairing,
+   so the title and names stand clear of the ivory-and-gold courtyard. */
+.st-hero .hero-title,
+.st-hero .hero-names {
+  background-image: linear-gradient(100deg, #4E0C1A 0%, #741628 34%, #9C2F44 50%, #741628 66%, #4E0C1A 100%);
+  filter: drop-shadow(0 0 1px rgba(255, 253, 248, 1)) drop-shadow(0 1px 8px rgba(255, 253, 248, .9));
+}
+.st-hero .hero-names .amp {
+  background-image: linear-gradient(100deg, #6B4A17, #A67C2E 50%, #6B4A17);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.hero-pre, .hero-of { font-style: italic; font-weight: 500; font-size: 24px; color: #6B4A17; }
+.hero-title { font-family: var(--script-hero); font-size: 62px; line-height: 1.3; padding: 0 .18em; }
+.hero-of { margin: 0 0 2px; }
+.hero-names { font-family: var(--script-hero); font-size: 74px; line-height: 1.12; display: flex; flex-direction: column; align-items: center; padding: 0 .22em; }
+.hero-names .amp { font-size: 50px; line-height: 1.05; }
 
 /* ---------------- invitation (arch card) ---------------- */
 .st-invite { width: 380px; }
