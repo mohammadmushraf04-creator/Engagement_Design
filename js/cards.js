@@ -91,8 +91,8 @@ function setupScratch(section, onAllRevealed) {
   for (const tile of tiles) {
     const cv = tile.querySelector('.foil');
     cv.width = 176; cv.height = 192;
+    const g = cv.getContext('2d', { willReadFrequently: true });
     paintFoil(cv);
-    const g = cv.getContext('2d');
     let drawing = false, last = null, n = 0;
     const at = (e) => ({ x: (e.offsetX * cv.width) / (cv.clientWidth || 88), y: (e.offsetY * cv.height) / (cv.clientHeight || 96) });
     const cut = (a, b) => {

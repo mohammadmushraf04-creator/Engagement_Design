@@ -35,10 +35,12 @@ All text is in `index.html`. Event date, time and location for the calendar butt
 
 ## Status
 
-The whole site is written, and every script passes a syntax check. Only the sealed envelope screen has been checked visually (in headless Chrome, before the last round of colour and seal tweaks). The opening animation and the 3D journey have **not** been visually verified yet.
+Checked in headless Chrome at 390×844 (phone) and 1440×900 (desktop): the sealed envelope, the opening animation, the camera journey through all 8 stations, every card, the scratch cards, the countdown, the map, save the date / start again, and the `?flat` fallback. `assets/og-image.jpg` (1200×630) is made from the Welcome scene.
+
+Not yet checked:
+- Performance and touch feel on a real phone (the scene is about 21 draw calls and 200k triangles at phone quality)
+- The map on a real high-DPI phone. Headless Chrome screenshots draw every cross-origin iframe at the wrong size at 2× pixel density, so they cannot show it.
 
 Still to do:
-- Visually check the opening and every station on phone and desktop, then tune sizes, colours and lighting
-- Add `assets/og-image.jpg` (1200×630), which is referenced for WhatsApp link previews
 - Optional: add `assets/music.mp3`; a music button appears automatically when it exists
 - Turn on GitHub Pages (Settings → Pages → deploy from `main`, root). The `og:image` URL assumes `https://mohammadmushraf04-creator.github.io/Engagement_Design/`

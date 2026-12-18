@@ -269,7 +269,8 @@ body.opening #gate { opacity: 0; transition: opacity .5s; pointer-events: none; 
 .hero-names .amp { font-size: 40px; line-height: 1.1; }
 
 /* ---------------- invitation (arch card) ---------------- */
-.st-invite { width: 360px; }
+.st-invite { width: 380px; }
+.st-invite .caps { letter-spacing: .12em; }
 .arch-card { position: relative; padding: 92px 36px 38px; }
 .arch-frame { position: absolute; inset: 0; overflow: visible; filter: drop-shadow(0 24px 22px rgba(80, 54, 18, .28)); }
 .arch-content { position: relative; display: flex; flex-direction: column; align-items: center; }
@@ -282,7 +283,7 @@ body.opening #gate { opacity: 0; transition: opacity .5s; pointer-events: none; 
 .with { font-family: var(--script); font-size: 30px; color: var(--gold-ink); margin: 10px 0 4px; line-height: 1; }
 
 /* ---------------- memory plaque ---------------- */
-.st-memory { width: 330px; }
+.st-memory { width: 380px; }
 .plaque {
   position: relative;
   padding: 34px 26px 40px;
@@ -371,7 +372,7 @@ body.opening #gate { opacity: 0; transition: opacity .5s; pointer-events: none; 
 .st-dua { width: 400px; }
 .dua-veil {
   padding: 56px 34px 60px;
-  background: radial-gradient(closest-side, rgba(251, 248, 242, .96), rgba(251, 248, 242, .88) 70%, rgba(251, 248, 242, 0));
+  background: radial-gradient(closest-side, rgba(251, 248, 242, .98), rgba(251, 248, 242, .96) 74%, rgba(251, 248, 242, 0));
 }
 .dua { font-style: italic; font-size: 23px; line-height: 1.55; color: var(--ink); }
 .ameen { margin-top: 18px; display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
@@ -379,8 +380,8 @@ body.opening #gate { opacity: 0; transition: opacity .5s; pointer-events: none; 
 .ameen-en { font-family: var(--script); font-size: 34px; }
 
 /* ---------------- compliments ---------------- */
-.st-final { width: 360px; }
-.st-final .script-title { font-size: 40px; }
+.st-final { width: 390px; }
+.st-final .script-title { font-size: 38px; }
 .hosts { display: flex; flex-direction: column; font-size: 24px; font-weight: 600; line-height: 1.3; margin: 8px 0 10px; }
 .hosts-amp { font-family: var(--script); font-weight: 400; font-size: 30px; color: var(--gold-ink); line-height: 1.2; }
 .phones { display: flex; justify-content: center; gap: 18px; margin-bottom: 22px; }
@@ -400,6 +401,7 @@ body.flat #stations {
 }
 body.flat .station { opacity: 1; width: min(92vw, 420px); }
 body.flat .station * { pointer-events: auto; }
+body.flat .hero-title { font-size: min(60px, 12.5vw); white-space: nowrap; }
 body.flat #gate { background: var(--ivory); display: grid; place-items: center; }
 body.flat.opened #gate { display: none; }
 body.flat .flat-seal {

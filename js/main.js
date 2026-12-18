@@ -67,7 +67,7 @@ async function start() {
   renderer.toneMappingExposure = 1.0;
   if (quality === 'high') {
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
   }
 
   const css = new CSS3DRenderer();
@@ -108,6 +108,7 @@ async function start() {
   const N = cams.length;
 
   const cards = placeCards({ scene, stations: STATIONS, goldMaterial: world.mats.gold });
+  const VENUE = STATIONS.findIndex((s) => s.key === 'venue');
   const envelope = new Envelope({ scene, world, quality });
 
   const state = { phase: 'sealed', p: 0, target: 0, dir: 1, touched: false };
@@ -118,7 +119,7 @@ async function start() {
       const it = cards.items[3];
       world.burst(it.anchor.clone().add(new THREE.Vector3(0, 0.4, 0.3)), { count: 220, speed: 2.1, spread: 1.2, up: 0.7 });
     },
-    onReplay: () => goTo(0),
+    onReplay: () => { location.href = location.pathname; },
   });
 
   /* beads */
@@ -143,7 +144,8 @@ async function start() {
       if (j === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
       b.classList.toggle('seen', j < i);
     });
-    if (Math.abs(i - 5) <= 1) loadMap();
+    if (i > 0) firstMove();
+    if (Math.abs(i - VENUE) <= 1) loadMap();
   };
 
   function goTo(i) {
@@ -366,7 +368,7 @@ async function start() {
   renderer.setAnimationLoop(frame);
   if (params.has('open') && jump < 0) setTimeout(openEnvelope, 600);
 
-  window.__invite = { state, goTo, camera, scene };
+  window.__invite = { state, goTo, camera, scene, renderer };
 }
 
 start().catch((err) => {
