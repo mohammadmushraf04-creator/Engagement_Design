@@ -343,54 +343,68 @@ export function sealTextures(px = 1024) {
   const [hgt, h] = mk();
   const [emi, e] = mk();
 
-  // wax body
-  const wax = g.createRadialGradient(c * 0.85, c * 0.8, c * 0.1, c, c, c);
-  wax.addColorStop(0, '#FFFCF5'); wax.addColorStop(0.65, '#F3EADB'); wax.addColorStop(1, '#E2D3BA');
+  // solid gold wax body
+  const wax = g.createRadialGradient(c * 0.78, c * 0.7, c * 0.05, c, c, c * 1.02);
+  wax.addColorStop(0, '#F0CF7E'); wax.addColorStop(0.45, '#DDB255'); wax.addColorStop(0.8, '#C69638'); wax.addColorStop(1, '#9A6E22');
   g.fillStyle = wax; g.fillRect(0, 0, px, px);
   h.fillStyle = '#7a7a7a'; h.fillRect(0, 0, px, px);
   e.fillStyle = '#000'; e.fillRect(0, 0, px, px);
 
-  // pressed outer channel
+  // pressed outer channel with a raised rim around it
   const ring = (ctx, r, w, style) => { ctx.lineWidth = w; ctx.strokeStyle = style; ctx.beginPath(); ctx.arc(c, c, r, 0, Math.PI * 2); ctx.stroke(); };
-  ring(g, c * 0.8, c * 0.05, 'rgba(150, 118, 70, 0.28)');
-  ring(g, c * 0.792, c * 0.012, 'rgba(255,255,255,0.9)');
+  ring(g, c * 0.8, c * 0.05, 'rgba(110, 72, 18, 0.38)');
+  ring(g, c * 0.792, c * 0.012, 'rgba(255, 240, 190, 0.8)');
   ring(h, c * 0.8, c * 0.05, '#2a2a2a');
-  // beaded rim
-  for (let i = 0; i < 40; i++) {
-    const a = (i / 40) * Math.PI * 2;
-    const x = c + Math.cos(a) * c * 0.885, y = c + Math.sin(a) * c * 0.885;
-    for (const [ctx, fill] of [[g, '#FBF5EA'], [h, '#fff']]) {
-      ctx.save();
-      if (ctx === g) { ctx.shadowColor = 'rgba(110,80,35,0.35)'; ctx.shadowBlur = c * 0.012; ctx.shadowOffsetY = c * 0.008; }
-      ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(x, y, c * 0.024, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    }
-  }
-  // fine gold rings
-  for (const [ctx, style] of [[g, goldGradient(g, 0, 0, px, px)], [e, '#fff']]) {
-    ring(ctx, c * 0.755, c * 0.014, style);
-    ring(ctx, c * 0.728, c * 0.006, style);
-  }
+  ring(g, c * 0.862, c * 0.045, 'rgba(255, 236, 170, 0.3)');
+  ring(h, c * 0.862, c * 0.045, '#d0d0d0');
+
+  // raised gold lettering and ornaments, lit from above with a soft shadow below
+  const lit = (y0, y1) => {
+    const gr = g.createLinearGradient(0, y0, 0, y1);
+    gr.addColorStop(0, '#FFF6D8'); gr.addColorStop(0.45, '#F2D07A'); gr.addColorStop(1, '#A8782A');
+    return gr;
+  };
+  const raised = (draw, y0, y1) => {
+    g.save();
+    g.shadowColor = 'rgba(70, 42, 6, 0.7)'; g.shadowOffsetY = c * 0.012; g.shadowBlur = c * 0.014;
+    g.fillStyle = g.strokeStyle = lit(y0, y1); draw(g);
+    g.restore();
+    h.fillStyle = h.strokeStyle = '#fff'; draw(h);
+    e.fillStyle = e.strokeStyle = '#fff'; draw(e);
+  };
+
+  // inner raised ring
+  raised((ctx) => ring(ctx, c * 0.742, c * 0.02, ctx.strokeStyle), c * 0.25, c * 1.75);
 
   // Bismillah
-  const fit = fitBismillah(g, c * 1.38, c * 0.62);
+  const fit = fitBismillah(g, c * 1.2, c * 0.62);
   const baseY = c + (fit.asc - fit.desc) / 2 + c * 0.02;
   g.textAlign = h.textAlign = e.textAlign = 'center';
   for (const ctx of [h, e]) ctx.font = g.font;
-  g.save();
-  g.shadowColor = 'rgba(90, 60, 20, 0.45)'; g.shadowOffsetY = c * 0.008; g.shadowBlur = c * 0.01;
-  g.fillStyle = goldGradient(g, c - fit.width / 2, baseY - fit.asc, c + fit.width / 2, baseY + fit.desc);
-  g.fillText(BISMILLAH, c, baseY);
-  g.restore();
-  h.fillStyle = '#fff'; h.fillText(BISMILLAH, c, baseY);
-  e.fillStyle = '#fff'; e.fillText(BISMILLAH, c, baseY);
+  raised((ctx) => ctx.fillText(BISMILLAH, c, baseY), baseY - fit.asc, baseY + fit.desc);
 
-  // small eight-point stars above and below the calligraphy
-  for (const [ctx, fill] of [[g, goldGradient(g, 0, c * 0.4, 0, c * 1.6)], [h, '#fff'], [e, '#fff']]) {
-    ctx.fillStyle = fill;
-    drawStar8(ctx, c, c - c * 0.5, c * 0.1); ctx.fill();
-    drawStar8(ctx, c, c + c * 0.52, c * 0.075); ctx.fill();
-  }
+  // four small ornaments at the top, bottom and sides, as on a stamped seal
+  const ornament = (ctx, x, y, r) => {
+    ctx.beginPath();
+    for (let k = 0; k < 4; k++) {
+      const ca = Math.cos(k * Math.PI / 2), sa = Math.sin(k * Math.PI / 2);
+      const mx = x + ca * r * 0.45, my = y + sa * r * 0.45, nx = -sa * r * 0.34, ny = ca * r * 0.34;
+      ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(mx + nx, my + ny, x + ca * r, y + sa * r);
+      ctx.quadraticCurveTo(mx - nx, my - ny, x, y);
+    }
+    ctx.fill();
+    for (let k = 0; k < 4; k++) {
+      const a = Math.PI / 4 + k * Math.PI / 2;
+      ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * 0.46, y + Math.sin(a) * r * 0.46, r * 0.12, 0, Math.PI * 2); ctx.fill();
+    }
+  };
+  const side = Math.min(c * 0.64, Math.max(c * 0.58, fit.width / 2 + c * 0.1));
+  const vert = Math.min(c * 0.6, Math.max(c * 0.5, (fit.asc + fit.desc) / 2 + c * 0.14));
+  raised((ctx) => {
+    ornament(ctx, c, c - vert, c * 0.075); ornament(ctx, c, c + vert, c * 0.075);
+    ornament(ctx, c - side, c, c * 0.065); ornament(ctx, c + side, c, c * 0.065);
+  }, c * 0.3, c * 1.7);
   blurInto(hgt, c * 0.006);
 
   return {
