@@ -465,6 +465,32 @@ export function glowTexture(size = 256, inner = 'rgba(255, 236, 190, 1)', outer 
   return toTexture(c);
 }
 
+// Cypress foliage: dense overlapping sprays of scale leaves. As a colour map it is near white so the trees' vertex
+// colours show through with fine light and dark speckle; as a bump map it gives the surface its tufted texture.
+const foliageCache = {};
+export function foliageTexture(bump = false, size = 256) {
+  const key = `${bump}${size}`;
+  if (foliageCache[key]) return foliageCache[key];
+  const c = canvas(size, size);
+  const g = c.getContext('2d');
+  const rand = rng(41);
+  g.fillStyle = bump ? '#3A3A3A' : '#A9AE98';
+  g.fillRect(0, 0, size, size);
+  for (let i = 0; i < 2600; i++) {
+    const x = rand() * size, y = rand() * size;
+    const l = 0.25 + rand() * 0.75;
+    const w = size * (0.006 + rand() * 0.01), h = w * (2.2 + rand() * 1.6);
+    const v = Math.round(bump ? 60 + l * 195 : 170 + l * 85);
+    g.fillStyle = bump ? `rgb(${v},${v},${v})` : `rgb(${v - 8},${v},${Math.round(v * 0.86)})`;
+    const rot = (rand() - 0.5) * 0.9;
+    // drawn again across the edges so the texture tiles without seams
+    for (const dx of [-size, 0, size]) for (const dy of [-size, 0, size]) {
+      g.beginPath(); g.ellipse(x + dx, y + dy, w, h, rot, 0, Math.PI * 2); g.fill();
+    }
+  }
+  return (foliageCache[key] = toTexture(c, { srgb: !bump, repeat: true }));
+}
+
 export function petalTexture(size = 128) {
   const c = canvas(size, size);
   const g = c.getContext('2d');

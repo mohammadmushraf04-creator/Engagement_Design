@@ -29,6 +29,10 @@ Useful URL parameters while developing:
 
 Stations: Welcome → Invitation (arch-shaped card) → In loving memory → The date (scratch to reveal) → Countdown → Venue (map and directions) → Dua → Best compliments (call, save the date, share, start again).
 
+## Music
+
+When the envelope opens, 3:15 to 4:00 of "Bismillah" (Salim-Sulaiman, Kailash Kher, Munawar Masoom, Coke Studio @ MTV Season 3) plays on a loop, streamed from the official Coke Studio India upload through YouTube's player, which is kept out of sight. The gold button at the top right pauses and plays it. The video and times are in `SONG` at the top of `js/music.js`. Phones may not let sound start on their own (iPhones especially); there the guest taps the music button.
+
 ## Editing the content
 
 All text is in `index.html`. Event date, time and location for the calendar button and countdown are in `EVENT` at the top of `js/cards.js`. Station positions and camera distances are in `STATIONS` in `js/main.js`.
@@ -42,5 +46,4 @@ Not yet checked:
 - The map on a real high-DPI phone. Headless Chrome screenshots draw every cross-origin iframe at the wrong size at 2× pixel density, so they cannot show it.
 
 Still to do:
-- Optional: add `assets/music.mp3`; a music button appears automatically when it exists
 - Turn on GitHub Pages (Settings → Pages → deploy from `main`, root). The `og:image` URL assumes `https://mohammadmushraf04-creator.github.io/Engagement_Design/`

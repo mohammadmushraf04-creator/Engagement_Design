@@ -3,6 +3,7 @@ import { CSS3DRenderer } from 'three/addons/CSS3DRenderer.js';
 import { buildWorld, LAYOUT, bayZ } from './world.js';
 import { Envelope } from './envelope.js';
 import { initCardBehaviours, placeCards, loadMap } from './cards.js';
+import { initMusic, playMusic, offerMusic } from './music.js';
 
 const $ = (s) => document.querySelector(s);
 const body = document.body;
@@ -49,12 +50,13 @@ function flatMode() {
   body.classList.remove('is-loading');
   initCardBehaviours({ onReplay: () => scrollTo({ top: 0, behavior: 'smooth' }) });
   loadMap();
-  $('#open-btn').addEventListener('click', () => body.classList.add('opened'), { once: true });
+  $('#open-btn').addEventListener('click', () => { body.classList.add('opened'); playMusic(); }, { once: true });
 }
 
 /* ---------------- 3D ---------------- */
 
 async function start() {
+  initMusic();
   await fontsReady();
   if (!webglAvailable() || params.has('flat')) return flatMode();
 
@@ -195,12 +197,7 @@ async function start() {
     if (state.phase !== 'sealed') return;
     state.phase = 'opening';
     body.classList.add('opening');
-    const bgm = $('#bgm');
-    bgm.volume = 0.6;
-    bgm.play().then(() => {
-      const m = $('#music');
-      m.hidden = false; m.setAttribute('aria-pressed', 'true'); m.setAttribute('aria-label', 'Pause music');
-    }).catch(() => {});
+    playMusic();
     const tl = envelope.open({ reduced });
     const fly = { p: 0 };
     tl.to(fly, {
@@ -225,11 +222,6 @@ async function start() {
   }
   $('#open-btn').addEventListener('click', openEnvelope);
 
-  $('#music').addEventListener('click', () => {
-    const bgm = $('#bgm'), m = $('#music');
-    if (bgm.paused) { bgm.play(); m.setAttribute('aria-pressed', 'true'); m.setAttribute('aria-label', 'Pause music'); }
-    else { bgm.pause(); m.setAttribute('aria-pressed', 'false'); m.setAttribute('aria-label', 'Play music'); }
-  });
 
   /* input */
   let snapTimer = 0;
@@ -364,6 +356,7 @@ async function start() {
     body.classList.add('opened');
     state.p = state.target = stationIndex(jump);
     state.touched = true;
+    offerMusic();
   }
   renderer.setAnimationLoop(frame);
   if (params.has('open') && jump < 0) setTimeout(openEnvelope, 600);

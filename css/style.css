@@ -190,6 +190,9 @@ body.opening #gate { opacity: 0; transition: opacity .5s; pointer-events: none; 
 #music svg { width: 20px; height: 20px; fill: none; stroke: var(--gold-ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 #music[aria-pressed="false"] svg { opacity: .55; }
 
+/* the YouTube player behind the background music, kept out of sight */
+#song { position: fixed; left: 0; bottom: 0; z-index: -1; width: 200px; height: 200px; opacity: 0; pointer-events: none; }
+
 #toast {
   position: fixed; z-index: 9; left: 50%; bottom: 90px;
   transform: translate(-50%, 10px);

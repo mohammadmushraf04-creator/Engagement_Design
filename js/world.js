@@ -213,6 +213,63 @@ const WaterShader = {
 
 /* ---------------- world ---------------- */
 
+/* ---------------- cypress ---------------- */
+
+function hash3(x, y, z) {
+  const h = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453;
+  return h - Math.floor(h);
+}
+function valueNoise(x, y, z) {
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+  const fx = x - xi, fy = y - yi, fz = z - zi;
+  const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy), w = fz * fz * (3 - 2 * fz);
+  const L = (a, b, t) => a + (b - a) * t;
+  const c = (i, j, k) => hash3(xi + i, yi + j, zi + k);
+  return L(L(L(c(0, 0, 0), c(1, 0, 0), u), L(c(0, 1, 0), c(1, 1, 0), u), v),
+    L(L(c(0, 0, 1), c(1, 0, 1), u), L(c(0, 1, 1), c(1, 1, 1), u), v), w);
+}
+const fbm = (x, y, z) => 0.55 * valueNoise(x, y, z) + 0.3 * valueNoise(x * 2.13, y * 2.13, z * 2.13) + 0.15 * valueNoise(x * 4.37, y * 4.37, z * 4.37);
+const smooth = (a, b, t) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
+
+// An Italian cypress: a flame-shaped column, widest a third of the way up, whose surface is pushed out into
+// upright foliage clumps by noise. Vertex colours darken the hollows and the base and warm the clump tips.
+function cypressGeometry(seed, radial, rings) {
+  const H = 6.4, R = 0.8, y0 = 0.3;
+  const pos = [], col = [], uv = [], idx = [];
+  const dark = new THREE.Color('#283A1E'), mid = new THREE.Color('#4C6232'), tip = new THREE.Color('#8C9655');
+  const c = new THREE.Color();
+  for (let j = 0; j <= rings; j++) {
+    const t = j / rings;
+    const y = y0 + t * H;
+    const r = R * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.62)), 0.8) * (0.5 + 0.5 * smooth(0, 0.2, t));
+    const lean = 0.07 * Math.sin(y * 0.55 + seed) * t;
+    for (let i = 0; i <= radial; i++) {
+      const a = (i / radial) * Math.PI * 2;
+      const cx = Math.cos(a), cz = Math.sin(a);
+      const n = fbm(cx * 1.7 + seed * 3.1, y * 1.05, cz * 1.7 + seed * 1.7);
+      const d = n - 0.5 + 0.35 * (valueNoise(cx * 4.6 + seed, y * 3.4, cz * 4.6 - seed) - 0.5);
+      const rr = Math.max(0, r * (1 + 0.62 * d) + 0.1 * d * Math.min(1, r * 3));
+      pos.push(cx * rr + lean, y, cz * rr + lean * 0.6);
+      uv.push((i / radial) * 3, t * 9);
+      c.copy(dark).lerp(mid, smooth(0.32, 0.6, n)).lerp(tip, smooth(0.6, 0.85, n) * (0.55 + 0.45 * t));
+      c.multiplyScalar((0.72 + 0.28 * smooth(0, 0.35, t)) * (0.93 + 0.14 * hash3(i, j, seed)));
+      col.push(c.r, c.g, c.b);
+    }
+  }
+  const row = radial + 1;
+  for (let j = 0; j < rings; j++) for (let i = 0; i < radial; i++) {
+    const a = j * row + i, b = a + row;
+    idx.push(a, b, a + 1, b, b + 1, a + 1);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  return geo;
+}
+
 export function buildWorld({ scene, renderer, quality }) {
   const high = quality === 'high';
   const updaters = [];
@@ -266,7 +323,7 @@ export function buildWorld({ scene, renderer, quality }) {
     stone: new THREE.MeshStandardMaterial({ color: '#EFE5D4', map: marbleMap, roughness: 0.6, envMapIntensity: 0.4 }),
     gold: new THREE.MeshStandardMaterial({ color: '#D9B46A', metalness: 1, roughness: 0.26, envMapIntensity: 1.25 }),
     glass: new THREE.MeshStandardMaterial({ color: '#FFE3A8', emissive: '#FFB955', emissiveIntensity: 2.2, roughness: 0.3 }),
-    cypress: new THREE.MeshStandardMaterial({ color: '#7A8862', roughness: 0.92, flatShading: true }),
+    cypress: new THREE.MeshStandardMaterial({ vertexColors: true, map: T.foliageTexture(), bumpMap: T.foliageTexture(true), bumpScale: 2.2, roughness: 0.95 }),
     trunk: new THREE.MeshStandardMaterial({ color: '#8A7458', roughness: 1 }),
     lawn: new THREE.MeshStandardMaterial({ color: '#CDC8A3', roughness: 1 }),
   };
@@ -357,6 +414,7 @@ export function buildWorld({ scene, renderer, quality }) {
   const wallIM = shadowy(new THREE.InstancedMesh(bay.marble, mats.marble, nBays));
   const goldIM = new THREE.InstancedMesh(bay.gold, mats.gold, nBays);
   const m4 = new THREE.Matrix4();
+  const UP = new THREE.Vector3(0, 1, 0);
   const q = new THREE.Quaternion();
   const one = new THREE.Vector3(1, 1, 1);
   let n = 0;
@@ -438,17 +496,24 @@ export function buildWorld({ scene, renderer, quality }) {
     }
     for (const z of [2, 9]) treePts.push([sx * 7.5, z, 1.1]);
   }
-  const coneGeo = new THREE.ConeGeometry(0.72, 5.6, 9);
-  coneGeo.translate(0, 3.4, 0);
-  const trunkGeo = new THREE.CylinderGeometry(0.12, 0.16, 0.8, 6);
-  trunkGeo.translate(0, 0.4, 0);
-  const treeIM = shadowy(new THREE.InstancedMesh(coneGeo, mats.cypress, treePts.length));
-  const trunkIM = new THREE.InstancedMesh(trunkGeo, mats.trunk, treePts.length);
-  treePts.forEach(([x, z, s], i) => {
-    m4.compose(new THREE.Vector3(x, 0, z), q.identity(), new THREE.Vector3(s, s * (0.9 + ((i * 37) % 10) / 40), s));
-    treeIM.setMatrixAt(i, m4); trunkIM.setMatrixAt(i, m4);
+  // three shapes of tree, each instanced, so the rows do not look stamped out
+  const kinds = [1, 2, 3].map((seed) => cypressGeometry(seed, high ? 34 : 22, high ? 46 : 30));
+  const trunkGeo = new THREE.CylinderGeometry(0.1, 0.15, 0.6, 7);
+  trunkGeo.translate(0, 0.3, 0);
+  const byKind = kinds.map(() => []);
+  treePts.forEach((p, i) => byKind[(i * 7 + (i >> 2)) % kinds.length].push(p));
+  byKind.forEach((pts, k) => {
+    const treeIM = shadowy(new THREE.InstancedMesh(kinds[k], mats.cypress, pts.length));
+    pts.forEach(([x, z, s], i) => {
+      const n = (i * 37 + k * 11) % 10;
+      m4.compose(new THREE.Vector3(x, 0, z), q.setFromAxisAngle(UP, n * 0.63), new THREE.Vector3(s * (0.92 + n / 60), s * (0.88 + n / 35), s * (0.92 + n / 60)));
+      treeIM.setMatrixAt(i, m4);
+    });
+    scene.add(treeIM);
   });
-  scene.add(treeIM, trunkIM);
+  const trunkIM = new THREE.InstancedMesh(trunkGeo, mats.trunk, treePts.length);
+  treePts.forEach(([x, z, s], i) => { m4.compose(new THREE.Vector3(x, 0, z), q.identity(), new THREE.Vector3(s, s, s)); trunkIM.setMatrixAt(i, m4); });
+  scene.add(trunkIM);
 
   /* lanterns */
   const lanternPos = [];
