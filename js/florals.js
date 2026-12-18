@@ -1,5 +1,5 @@
-// Watercolour-style florals for the Welcome slide: a gold ring that draws itself around the names, two vintage
-// bouquets of cream and dusty-pink peonies, roses and white blossoms that bloom on it, and a few butterflies.
+// Watercolour-style florals for the Welcome slide: two vintage bouquets of cream and dusty-pink peonies, roses and
+// white blossoms that bloom beneath the names, and a few butterflies.
 // Everything is plain SVG so it works in the 3D page and in the flat fallback alike.
 
 let uid = 0;
@@ -83,18 +83,16 @@ function sprig(x, y, angle, delay) {
   return out + '</g></g>';
 }
 
-/** Fill the Welcome slide's wreath SVG (viewBox -30 -10 460 440, ring centred at 200,190). */
+/** Fill the Welcome slide's wreath SVG (viewBox -30 -10 460 440, bouquets placed around a circle centred at 200,190). */
 export function drawWreath(svg) {
   if (!svg || svg.dataset.drawn) return;
   svg.dataset.drawn = '1';
   const defs = [];
   const cx = 200, cy = 190, R = 172;
   let body = '';
-  body += `<circle class="ring" cx="${cx}" cy="${cy}" r="${R}" pathLength="1" fill="none" stroke="url(#wreathGold)" stroke-width="2.2"/>`;
-  body += `<circle class="ring ring2" cx="${cx}" cy="${cy}" r="${R - 7}" pathLength="1" fill="none" stroke="url(#wreathGold)" stroke-width=".8" opacity=".75"/>`;
-
-  // two corner bouquets on the lower ring, as in the reference: leaves and sprigs fanning out, a trailing vine,
-  // and peonies, roses and small white blossoms clustered over the gold line
+  
+  // two corner bouquets below the names, as in the reference: leaves and sprigs fanning out, a trailing vine,
+  // and peonies, roses and small white blossoms
   const bouquet = (ang, side, seedBase, dBase) => {
     const bx = cx + Math.cos(ang) * R, by = cy + Math.sin(ang) * R;
     let g = '';
