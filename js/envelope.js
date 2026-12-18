@@ -1,5 +1,6 @@
 // The opening moment: a full-screen embossed envelope sealed with the Bismillah.
-// Its four flaps are hinged at the screen edges and swing open like doors into the courtyard.
+// Tapping it lights the seal's gold lettering, sends a gold shimmer up through the embossed flowers,
+// then lifts the top flap away with the seal on it while the other flaps part and golden light pours out.
 import * as THREE from 'three';
 import * as T from './textures.js';
 
@@ -32,6 +33,12 @@ export class Envelope {
       map: T.glowTexture(512), transparent: true, opacity: 0, depthWrite: false,
       blending: THREE.AdditiveBlending, toneMapped: false, fog: false,
     });
+    this.raysMat = new THREE.MeshBasicMaterial({
+      map: T.raysTexture(512), transparent: true, opacity: 0, depthWrite: false,
+      blending: THREE.AdditiveBlending, toneMapped: false, fog: false,
+    });
+    // drives the gold shimmer that sweeps up through the embossing
+    this.shimmer = { uSweep: { value: -0.3 }, uShimmer: { value: 0 }, uTime: { value: 0 } };
     this.opened = false;
   }
 
@@ -53,6 +60,28 @@ export class Envelope {
       map: tex.color, bumpMap: tex.height, bumpScale: 1.4, roughness: 0.74, envMapIntensity: 0.2,
       emissive: '#FFFFFF', emissiveMap: tex.color, emissiveIntensity: 0.32,
     });
+    // A band of gold light that only catches the raised embossing, with a few twinkling glints in it.
+    front.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, this.shimmer);
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', `#include <common>
+uniform float uSweep;
+uniform float uShimmer;
+uniform float uTime;
+float shHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }`)
+        .replace('#include <map_fragment>', `#include <map_fragment>
+float shRaised = smoothstep(0.1, 0.45, texture2D(bumpMap, vMapUv).r);
+float shD = (vMapUv.y - uSweep) / 0.11;
+float shBand = exp(-shD * shD) * uShimmer;
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.80, 0.56, 0.20), shBand * shRaised * 0.85);`)
+        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+{
+  totalEmissiveRadiance *= 1.0 - shBand * shRaised * 0.7;
+  vec2 cell = floor(vMapUv * vec2(150.0, 260.0));
+  float glint = step(0.985, shHash(cell + floor(uTime * 9.0)));
+  totalEmissiveRadiance += vec3(0.95, 0.66, 0.24) * shBand * (shRaised * 0.45 + glint * 1.8);
+}`);
+    };
     const lining = new THREE.MeshStandardMaterial({ color: '#D8B36B', metalness: 0.9, roughness: 0.32, side: THREE.BackSide, envMapIntensity: 1.3 });
     this.materials = [front, lining];
 
@@ -100,14 +129,20 @@ export class Envelope {
       emissive: '#FFC35A', emissiveMap: this.sealTex.emissive, emissiveIntensity: 0.15, envMapIntensity: 0.6,
     });
     this.seal = new THREE.Mesh(sealGeo, this.sealMat);
-    this.seal.position.set(cx, cy, 0.012 + bevel);
-    this.group.add(this.seal);
+    // the seal sits on the top flap's point, so it lifts away with that flap
+    const top = this.flaps.top;
+    this.seal.position.set(cx - top.position.x, cy - top.position.y, 0.012 + bevel - top.position.z);
+    top.add(this.seal);
     this.sealRadius = R;
 
     // gold light waiting behind the flaps
     this.glow = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.6, H * 1.6), this.glowMat);
     this.glow.position.set(cx, cy, -0.4);
     this.group.add(this.glow);
+    const raySize = Math.max(W, H) * 1.5;
+    this.rays = new THREE.Mesh(new THREE.PlaneGeometry(raySize, raySize), this.raysMat);
+    this.rays.position.set(cx, cy, -0.3);
+    this.group.add(this.rays);
   }
 
   // Screen-space centre and radius of the seal, for positioning the hint and hit area.
@@ -131,6 +166,8 @@ export class Envelope {
       this.group.rotation.x = -this.tilt.y * 0.05;
       this.sealMat.emissiveIntensity = 0.03 + 0.1 * (0.5 + 0.5 * Math.sin(t * 2.2));
     }
+    this.shimmer.uTime.value = t;
+    if (this.rays) this.rays.rotation.z = t * 0.06;
     // a raking light that follows the pointer makes the embossing glint
     this.light.position.set(
       this.base.x + this.tilt.x * this.W * 0.45,
@@ -143,33 +180,44 @@ export class Envelope {
     this.opened = true;
     const gsap = window.gsap;
     const tl = gsap.timeline();
-    const sealPos = this.seal.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 0, 0.15));
+    const { left, right, top, bottom } = this.flaps;
     if (reduced) {
       tl.to(this.sealMat, { emissiveIntensity: 1.5, duration: 0.3 }, 0);
       for (const f of Object.values(this.flaps)) tl.to(f.rotation, { [f.userData.axis]: f.userData.open, duration: 0.6, ease: 'power2.inOut' }, 0.2);
-      tl.to(this.seal.scale, { x: 0.001, y: 0.001, z: 0.001, duration: 0.3 }, 0.2);
+      tl.to(this.glowMat, { opacity: 0.8, duration: 0.3, yoyo: true, repeat: 1 }, 0.2);
       return tl;
     }
-    const { left, right, top, bottom } = this.flaps;
-    const swing = (f, at, dur = 2.1) => tl.to(f.rotation, { [f.userData.axis]: f.userData.open, duration: dur, ease: 'power3.inOut' }, at);
+    const centre = this.rays.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 0, -0.2));
+    const swing = (f, at, dur) => tl.to(f.rotation, { [f.userData.axis]: f.userData.open, duration: dur, ease: 'power2.inOut' }, at);
+    // 1. the seal is pressed and its lettering lights up gold
     tl.to(this.group.rotation, { x: 0, y: 0, duration: 0.5, ease: 'power2.out' }, 0)
-      .to(this.sealMat, { emissiveIntensity: 2.6, duration: 0.55, ease: 'power2.out' }, 0)
-      .to(this.seal.scale, { x: 1.1, y: 1.1, z: 1.1, duration: 0.32, ease: 'back.out(3)' }, 0)
-      .call(() => this.world.burst(sealPos, { count: 170, speed: 1.3, spread: 1.4, up: 0.15 }), null, 0.45)
-      .to(this.seal.scale, { x: 0.001, y: 0.001, z: 0.001, duration: 0.5, ease: 'power3.in' }, 0.42)
-      .to(this.glowMat, { opacity: 1, duration: 0.8, ease: 'power2.out' }, 0.4)
-      .to(this.light, { intensity: 0, duration: 1.2 }, 0.6);
-    swing(left, 0.55); swing(right, 0.55);
-    swing(top, 0.68); swing(bottom, 0.68);
-    tl.to(this.glowMat, { opacity: 0, duration: 1.3, ease: 'power1.in' }, 1.8);
+      .to(this.seal.scale, { x: 0.94, y: 0.94, z: 0.8, duration: 0.14, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 0)
+      .to(this.sealMat, { emissiveIntensity: 1.7, duration: 1.0, ease: 'power2.out' }, 0.1)
+    // 2. a gold shimmer climbs through the embossed flowers
+      .set(this.shimmer.uSweep, { value: -0.2 }, 0.5)
+      .to(this.shimmer.uShimmer, { value: 1, duration: 0.35, ease: 'power1.out' }, 0.5)
+      .to(this.shimmer.uSweep, { value: 1.25, duration: 1.6, ease: 'sine.inOut' }, 0.5)
+      .to(this.shimmer.uShimmer, { value: 0, duration: 0.4, ease: 'power1.in' }, 1.75)
+    // 3. the top flap lifts away with the seal and light pours out from inside
+      .to(this.glowMat, { opacity: 0.85, duration: 0.9, ease: 'power2.out' }, 2.0)
+      .to(this.raysMat, { opacity: 0.55, duration: 0.8, ease: 'power2.out' }, 2.1)
+      .call(() => this.world.burst(centre, { count: 90, speed: 0.9, spread: 1.3, up: 0.25 }), null, 2.35)
+      .to(this.light, { intensity: 0, duration: 1.2 }, 2.1);
+    swing(top, 2.0, 1.7);
+    // 4. the side flaps part, then the bottom one drops
+    swing(left, 2.45, 1.8); swing(right, 2.45, 1.8);
+    swing(bottom, 2.6, 1.8);
+    tl.to(this.raysMat, { opacity: 0, duration: 1.2, ease: 'power1.in' }, 3.4)
+      .to(this.glowMat, { opacity: 0, duration: 1.4, ease: 'power1.in' }, 3.5);
     return tl;
   }
 
   clear() {
     if (!this.flaps) return;
     for (const f of Object.values(this.flaps)) { f.children[0].geometry.dispose(); this.group.remove(f); }
-    this.seal.geometry.dispose(); this.group.remove(this.seal);
+    this.seal.geometry.dispose(); this.seal.removeFromParent();
     this.glow.geometry.dispose(); this.group.remove(this.glow);
+    this.rays.geometry.dispose(); this.group.remove(this.rays);
     for (const m of this.materials) m.dispose();
     for (const t of this.textures) t.dispose();
     this.flaps = null; this.seal = null;
@@ -179,6 +227,8 @@ export class Envelope {
     this.clear();
     this.scene.remove(this.group, this.light);
     this.sealMat?.dispose();
+    this.raysMat.map.dispose(); this.raysMat.dispose();
+    this.glowMat.map.dispose(); this.glowMat.dispose();
     for (const t of Object.values(this.sealTex)) t.dispose();
   }
 }
