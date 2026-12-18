@@ -125,7 +125,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.80, 0.56, 0.20), shBand * shRais
     for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / (2 * Rt) + 0.5, p.getY(i) / (2 * Rt) + 0.5);
     this.sealMat = new THREE.MeshPhysicalMaterial({
       map: this.sealTex.color, bumpMap: this.sealTex.height, bumpScale: 2.2,
-      roughness: 0.36, clearcoat: 0.55, clearcoatRoughness: 0.28,
+      metalness: 0.5, roughness: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.2,
       emissive: '#FFC35A', emissiveMap: this.sealTex.emissive, emissiveIntensity: 0.15, envMapIntensity: 0.6,
     });
     this.seal = new THREE.Mesh(sealGeo, this.sealMat);
