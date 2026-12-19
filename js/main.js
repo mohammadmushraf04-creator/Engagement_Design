@@ -34,6 +34,9 @@ function fontsReady() {
     document.fonts.load('40px "Pinyon Script"'),
     document.fonts.load('20px "Cormorant Garamond"'),
     document.fonts.load('italic 20px "Cormorant Garamond"'),
+    document.fonts.load('400 16px "EB Garamond"'),
+    document.fonts.load('600 14px "EB Garamond"'),
+    document.fonts.load('italic 500 20px "EB Garamond"'),
   ]).catch(() => {});
   return Promise.race([wait, new Promise((r) => setTimeout(r, 4000))]);
 }
@@ -160,7 +163,6 @@ async function start() {
       b.classList.toggle('seen', j < i);
     });
     if (i > 0) firstMove();
-    if (Math.abs(i - VENUE) <= 1) loadMap();
   };
 
   function goTo(i) {
@@ -340,13 +342,18 @@ async function start() {
 
     if (state.phase === 'journey' && !reduced) {
       const diff = state.target - state.p;
-      let step = diff * (1 - Math.exp(-dt * 2.6));
-      const max = dt * 3.2;
-      step = Math.max(-max, Math.min(max, step));
-      state.p = Math.abs(diff) < 1e-4 ? state.target : state.p + step;
+      // ease in on the station, but finish the last few millimetres at a gentle constant pace instead of
+      // creeping for seconds: every frame the camera moves, the browser repaints the cards at a new size
+      const max = dt * 3.2, min = dt * 0.12;
+      const step = Math.sign(diff) * Math.min(max, Math.max(min, Math.abs(diff) * (1 - Math.exp(-dt * 2.6))));
+      state.p = Math.abs(diff) <= min ? state.target : state.p + step;
     }
     const st = Math.max(0, Math.min(STATIONS.length - 1, Math.round((state.p - 1) / 2)));
-    if (state.phase === 'journey') setCurrent(st);
+    if (state.phase === 'journey') {
+      setCurrent(st);
+      // the map is a heavy embed: fetch it only while the camera is standing still, next to or at the venue
+      if (state.p === state.target && Math.abs(st - VENUE) <= 1) loadMap();
+    }
 
     pointerSmooth.lerp(pointer, 1 - Math.exp(-dt * 3));
     const u = Math.max(0, Math.min(1, state.p / (N - 1)));

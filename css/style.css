@@ -315,6 +315,7 @@ body.opening #gate { opacity: 0; transition: opacity .5s; pointer-events: none; 
 .memory { text-align: center; }
 .memory-pre { font-style: italic; font-weight: 500; font-size: 20px; line-height: 1.3; }
 .memory-names { margin-top: 1px; }
+.st-invite .memory-rel { font-size: 15px; margin-top: 1px; color: var(--ink-soft); }
 .divider {
   display: block; width: 80%; height: auto; margin: 9px auto 7px; overflow: visible;
   filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .8)) drop-shadow(0 1.5px 1.5px rgba(90, 60, 20, .28));
@@ -395,11 +396,12 @@ body.opening #gate { opacity: 0; transition: opacity .5s; pointer-events: none; 
   background: #EFE6D6 radial-gradient(circle at 50% 50%, rgba(200, 161, 90, .35) 0 6px, transparent 7px);
   box-shadow: 0 0 0 1px var(--gold-soft);
 }
-.map iframe { width: 100%; height: 100%; border: 0; display: block; pointer-events: none; filter: sepia(.28) saturate(.85) brightness(1.02); }
+.map iframe { width: 100%; height: 100%; border: 0; display: block; pointer-events: none; }
 /* the whole map opens Google Maps */
 .map-link {
   position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center;
   padding-bottom: 10px; border-radius: inherit; text-decoration: none;
+  background: rgba(246, 232, 205, .14);
 }
 .map-pill {
   padding: 4px 14px; border-radius: 999px; font-style: italic; font-size: 14.5px; color: var(--gold-deep);
