@@ -157,22 +157,49 @@ body.opening #gate { opacity: 0; transition: opacity .5s; pointer-events: none; 
 }
 #beads button:hover .bead-label, #beads button:focus-visible .bead-label { opacity: 1; transform: translate(0, -50%); }
 
+/* "Swipe up to begin", then a gold double chevron that stays on every station but the last: tap it to go on */
 #scroll-hint {
-  position: fixed; z-index: 5; left: 50%; bottom: max(26px, env(safe-area-inset-bottom));
+  position: fixed; z-index: 5; left: 50%; bottom: max(18px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
-  display: flex; flex-direction: column; align-items: center; gap: 8px;
-  font-style: italic; font-size: 17px; color: var(--gold-deep);
-  text-shadow: 0 1px 0 rgba(255, 255, 255, .85);
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  pointer-events: none;
   transition: opacity .6s;
   animation: rise 1s .4s var(--ease) both;
 }
-#scroll-hint i {
-  width: 1px; height: 34px;
-  background: linear-gradient(transparent, var(--gold-ink), transparent) 0 0 / 100% 200%;
-  animation: drip 1.8s linear infinite;
+.sh-text {
+  font-style: italic; font-size: 21px; font-weight: 500; letter-spacing: .01em; color: var(--gold-deep);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .9), 0 0 14px rgba(255, 250, 240, .9);
+  transition: opacity .5s, transform .5s var(--ease);
 }
-@keyframes drip { from { background-position: 0 100%; } to { background-position: 0 -100%; } }
-#scroll-hint.gone { opacity: 0; pointer-events: none; }
+#next-btn {
+  pointer-events: auto; cursor: pointer;
+  width: 54px; height: 54px; padding: 0; border-radius: 50%;
+  display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 35%, rgba(255, 253, 248, .96), rgba(248, 239, 222, .9));
+  border: 1px solid rgba(200, 161, 90, .75);
+  box-shadow: 0 0 0 4px rgba(255, 250, 240, .45), 0 6px 18px rgba(122, 90, 36, .22), inset 0 1px 0 #fff;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .25s var(--ease), box-shadow .25s;
+}
+#next-btn:hover { transform: translateY(-2px); box-shadow: 0 0 0 5px rgba(255, 250, 240, .55), 0 9px 22px rgba(122, 90, 36, .3), inset 0 1px 0 #fff; }
+#next-btn:active { transform: scale(.94); }
+#next-btn svg { width: 34px; height: 34px; overflow: visible; animation: chev-bob 1.8s ease-in-out infinite; }
+.chev { fill: none; stroke: url(#chev-gold); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.chev-top { animation: chev-glow 1.8s ease-in-out infinite; }
+.chev-bot { animation: chev-glow 1.8s .25s ease-in-out infinite; }
+@keyframes chev-bob { 0%, 100% { transform: translateY(2px); } 50% { transform: translateY(-3px); } }
+@keyframes chev-glow { 0%, 100% { opacity: .78; } 50% { opacity: 1; } }
+/* after the first move only the arrow stays; on the last station nothing is left to go to */
+#scroll-hint.gone .sh-text { opacity: 0; transform: translateY(6px); }
+#scroll-hint.end { opacity: 0; }
+#scroll-hint.end #next-btn { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { #next-btn svg, .chev { animation: none; opacity: 1; } }
+/* wide screens: the tall cards reach close to the bottom, so the arrow sits lower and a little smaller */
+@media (min-aspect-ratio: 1/1) {
+  #scroll-hint { bottom: max(8px, env(safe-area-inset-bottom)); }
+  #next-btn { width: 44px; height: 44px; }
+  #next-btn svg { width: 28px; height: 28px; }
+}
 @keyframes rise { from { opacity: 0; transform: translate(var(--tx, 0), 12px); } }
 #scroll-hint { --tx: -50%; }
 #beads { --tx: 0; }

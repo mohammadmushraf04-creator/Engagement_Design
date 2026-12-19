@@ -163,6 +163,7 @@ async function start() {
       b.classList.toggle('seen', j < i);
     });
     if (i > 0) firstMove();
+    $('#scroll-hint').classList.toggle('end', i === STATIONS.length - 1);
   };
 
   function goTo(i) {
@@ -237,6 +238,7 @@ async function start() {
     });
   }
   $('#open-btn').addEventListener('click', openEnvelope);
+  $('#next-btn').addEventListener('click', () => step(1));
 
 
   /* input: one scroll or swipe moves exactly one station */
