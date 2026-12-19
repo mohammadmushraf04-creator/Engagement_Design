@@ -167,7 +167,7 @@ body.opening #gate { opacity: 0; transition: opacity .5s; pointer-events: none; 
   animation: rise 1s .4s var(--ease) both;
 }
 .sh-text {
-  font-style: italic; font-size: 21px; font-weight: 500; letter-spacing: .01em; color: var(--gold-deep);
+  font-style: italic; font-size: 27px; font-weight: 600; letter-spacing: .01em; color: var(--gold-deep);
   text-shadow: 0 1px 0 rgba(255, 255, 255, .9), 0 0 14px rgba(255, 250, 240, .9);
   transition: opacity .5s, transform .5s var(--ease);
 }
