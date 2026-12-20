@@ -12,6 +12,8 @@ const body = document.body;
 const params = new URLSearchParams(location.search);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarse = matchMedia('(pointer: coarse)').matches;
+// matches when the "turn your phone upright" screen covers everything; the 3D scene rests meanwhile
+const sideways = matchMedia('(orientation: landscape) and (max-height: 500px) and (pointer: coarse)');
 
 const START = new THREE.Vector3(0, 2.7, 16);
 const L = LAYOUT.cardInset;
@@ -21,7 +23,7 @@ const STATIONS = [
   { key: 'date', pos: [0, 2.6, -44], yaw: 0, dist: 4.3, fill: 0.88, fillH: 0.8, maxW: 3.0, after: { x: 0, dy: 1.7 } },
   { key: 'countdown', pos: [-L, 3.0, bayZ(10)], yaw: Math.PI / 2, dist: 4.3, fill: 0.88, fillH: 0.6, maxW: 2.6, chains: true },
   { key: 'venue', pos: [L, 2.95, bayZ(13)], yaw: -Math.PI / 2, dist: 4.3, fill: 0.86, fillH: 0.86, maxW: 2.6, chains: true },
-  { key: 'dua', pos: [0, 3.3, -82], yaw: 0, dist: 4.8, fill: 0.86, fillH: 0.7, maxW: 3.5, after: { x: 3.4, dy: 0.3 } },
+  { key: 'dua', pos: [0, 3.3, -82], yaw: 0, dist: 4.8, fill: 0.86, fillH: 0.7, maxW: 2.6, after: { x: 3.4, dy: 0.3 } },
   { key: 'final', pos: [0, 3.0, LAYOUT.pavilionZ + 0.9], yaw: 0, dist: 5.0, fill: 0.86, fillH: 0.84, maxW: 2.9 },
 ];
 const stationIndex = (i) => 1 + 2 * i;
@@ -120,6 +122,7 @@ async function start() {
   const envelope = new Envelope({ scene, world, quality });
 
   const state = { phase: 'sealed', p: 0, target: 0, touched: false };
+  let warming = true;
   const pointer = new THREE.Vector2(), pointerSmooth = new THREE.Vector2();
 
   const behaviours = initCardBehaviours({
@@ -167,7 +170,7 @@ async function start() {
   };
 
   function goTo(i) {
-    if (state.phase !== 'journey') return;
+    if (state.phase !== 'journey' || warming) return;
     i = Math.max(0, Math.min(STATIONS.length - 1, i));
     const target = stationIndex(i);
     if (reduced) {
@@ -210,7 +213,7 @@ async function start() {
 
   /* opening */
   function openEnvelope() {
-    if (state.phase !== 'sealed') return;
+    if (state.phase !== 'sealed' || warming) return;
     state.phase = 'opening';
     body.classList.add('opening');
     playMusic();
@@ -340,7 +343,7 @@ async function start() {
     timer.update();
     const dt = Math.min(timer.getDelta(), 0.05);
     const t = timer.getElapsed();
-    if (document.hidden) return;
+    if (document.hidden || (sideways.matches && !warming)) return;
 
     if (state.phase === 'journey' && !reduced) {
       const diff = state.target - state.p;
@@ -351,7 +354,7 @@ async function start() {
       state.p = Math.abs(diff) <= min ? state.target : state.p + step;
     }
     const st = Math.max(0, Math.min(STATIONS.length - 1, Math.round((state.p - 1) / 2)));
-    if (state.phase === 'journey') {
+    if (state.phase === 'journey' && !warming) {
       setCurrent(st);
       // the map is a heavy embed: fetch it only while the camera is standing still, next to or at the venue
       if (state.p === state.target && Math.abs(st - VENUE) <= 1) loadMap();
@@ -377,7 +380,42 @@ async function start() {
 
     renderer.render(scene, camera);
     css.render(scene, camera);
-    if (!shown) { shown = true; requestAnimationFrame(() => body.classList.remove('is-loading')); }
+    if (!shown && !warming) { shown = true; requestAnimationFrame(() => body.classList.remove('is-loading')); }
+  }
+
+  // The first time a browser draws each card (and each 3D material) it does one-off setup work that can stall a
+  // phone for a second or more, mid-journey. Visit every station for a couple of frames behind the loader so all
+  // of that is paid before anything moves.
+  async function warmUp() {
+    const keep = { p: state.p, target: state.target };
+    body.classList.add('warming');
+    const frames = (n) => new Promise((r) => { const f = () => (--n > 0 ? requestAnimationFrame(f) : r()); requestAnimationFrame(f); });
+    // stay at a station until the browser has caught up: two quick frames in a row, or 1.2 s at most
+    const settled = () => new Promise((r) => {
+      let last = performance.now(), quick = 0, n = 0;
+      const t0 = last;
+      const f = (now) => {
+        quick = now - last < 45 && n > 1 ? quick + 1 : 0;
+        last = now; n++;
+        if (quick >= 2 || now - t0 > 1200) r(now - t0); else requestAnimationFrame(f);
+      };
+      requestAnimationFrame(f);
+    });
+    window.__warm = [];
+    // build every material's shader now, including ones that only appear later (opening glow, far stations)
+    try {
+      await Promise.race([renderer.compileAsync(scene, camera), new Promise((r) => setTimeout(r, 4000))]);
+    } catch { /* compiled on first use instead */ }
+    window.__warm.push(Math.round(await settled()));
+    const t0 = performance.now();
+    for (let i = 0; i < STATIONS.length && performance.now() - t0 < 6000; i++) {
+      state.p = state.target = stationIndex(i);
+      window.__warm.push(Math.round(await settled()));
+    }
+    state.p = keep.p; state.target = keep.target;
+    await frames(1);
+    body.classList.remove('warming');
+    warming = false;
   }
 
   layout();
@@ -394,6 +432,7 @@ async function start() {
     offerMusic();
   }
   renderer.setAnimationLoop(frame);
+  await warmUp();
   if (params.has('open') && jump < 0) setTimeout(openEnvelope, 600);
 
   window.__invite = { state, goTo, camera, scene, renderer };

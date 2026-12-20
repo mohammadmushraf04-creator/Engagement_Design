@@ -40,6 +40,16 @@
     <span class="loader-line"></span>
   </div>
 
+  <!-- Phones held sideways leave the cards too small to read: ask for portrait instead. -->
+  <div id="rotate">
+    <svg class="rotate-phone" viewBox="0 0 64 64" aria-hidden="true">
+      <rect x="20" y="8" width="24" height="48" rx="5" fill="none" stroke="currentColor" stroke-width="2.4"/>
+      <path d="M28 13h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="32" cy="50" r="2" fill="currentColor"/>
+    </svg>
+    <p>Please turn your phone upright<br>to view the invitation</p>
+  </div>
+
   <canvas id="gl" aria-hidden="true"></canvas>
 
   <!-- The sealed envelope. The 3D seal is drawn on the canvas; this button makes the whole screen tappable. -->

@@ -52,7 +52,8 @@ button { font: inherit; color: inherit; }
 #loader {
   position: fixed; inset: 0; z-index: 30;
   display: grid; place-content: center; justify-items: center; gap: 18px;
-  background: var(--ivory);
+  /* a hair short of opaque, so the browser still draws the scene behind it while it warms up */
+  background: rgba(251, 248, 242, .995);
   transition: opacity .9s var(--ease), visibility .9s;
 }
 body:not(.is-loading) #loader { opacity: 0; visibility: hidden; }
@@ -67,7 +68,7 @@ body:not(.is-loading) #loader { opacity: 0; visibility: hidden; }
 /* ---------------- stage ---------------- */
 #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
 #stations { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
-body.is-loading #stations { visibility: hidden; }
+body.is-loading:not(.warming) #stations { visibility: hidden; }
 
 .station {
   text-align: center;
@@ -299,7 +300,6 @@ body.opening #gate { opacity: 0; transition: opacity .5s; pointer-events: none; 
 .st-hero .hero-title,
 .st-hero .hero-names {
   background-image: linear-gradient(100deg, #4E0C1A 0%, #741628 34%, #9C2F44 50%, #741628 66%, #4E0C1A 100%);
-  filter: drop-shadow(0 0 1px rgba(255, 253, 248, 1)) drop-shadow(0 1px 8px rgba(255, 253, 248, .9));
 }
 .st-hero .hero-names .amp {
   background-image: linear-gradient(100deg, #6B4A17, #A67C2E 50%, #6B4A17);
@@ -319,7 +319,13 @@ body.opening #gate { opacity: 0; transition: opacity .5s; pointer-events: none; 
 .st-invite .arch-content { font-family: var(--card-serif); color: var(--card-ink); }
 .st-invite .caps { font-family: var(--card-serif); font-size: 13.5px; font-weight: 600; letter-spacing: .13em; line-height: 1.75; color: var(--card-ink); }
 .arch-card { position: relative; padding: 90px 30px 38px; }
-.arch-frame { position: absolute; inset: 0; overflow: visible; filter: drop-shadow(0 24px 22px rgba(80, 54, 18, .28)); }
+.arch-frame { position: absolute; inset: 0; overflow: visible; }
+/* the card's shadow: a rounded-box shadow is far cheaper for the browser to redraw than a blur of the whole card */
+.arch-card::before {
+  content: ""; position: absolute; left: 3%; right: 3%; top: 18%; bottom: 0; border-radius: 16px;
+  box-shadow: 0 24px 28px -10px rgba(80, 54, 18, .36), 0 6px 14px -8px rgba(80, 54, 18, .22);
+  pointer-events: none;
+}
 .arch-content { position: relative; display: flex; flex-direction: column; align-items: center; }
 .bism { font-family: var(--arabic); font-weight: 500; font-size: 22px; line-height: 1.9; margin-bottom: 10px; }
 .st-invite .ink { color: var(--card-ink); }
@@ -332,7 +338,6 @@ body.opening #gate { opacity: 0; transition: opacity .5s; pointer-events: none; 
   -webkit-background-clip: text; background-clip: text;
   -webkit-text-fill-color: transparent;
   -webkit-text-stroke: .4px rgba(122, 86, 32, .6);
-  filter: drop-shadow(0 1px 0 rgba(255, 250, 235, .9));
 }
 .st-invite .qual { font-size: 16px; }
 .st-invite .parents { font-size: 16.5px; line-height: 1.35; margin-top: 3px; }
@@ -345,7 +350,6 @@ body.opening #gate { opacity: 0; transition: opacity .5s; pointer-events: none; 
 .st-invite .memory-rel { font-size: 15px; margin-top: 1px; color: var(--ink-soft); }
 .divider {
   display: block; width: 80%; height: auto; margin: 9px auto 7px; overflow: visible;
-  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .8)) drop-shadow(0 1.5px 1.5px rgba(90, 60, 20, .28));
 }
 
 /* ---------------- the date ---------------- */
@@ -489,6 +493,21 @@ body.flat .flat-seal {
 body.flat .gate-hint { top: calc(50% + 140px); }
 body.flat .gate-ring { display: none; }
 
+/* ---------------- phones held sideways ---------------- */
+#rotate { display: none; }
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  body:not(.flat) #rotate {
+    position: fixed; inset: 0; z-index: 40;
+    display: grid; place-content: center; justify-items: center; gap: 14px;
+    background: radial-gradient(120% 90% at 50% 40%, #FFFDF8, var(--ivory) 60%, #F3EADB);
+    color: var(--gold-deep); text-align: center; font-style: italic; font-size: 19px; line-height: 1.4;
+    padding: 0 max(24px, env(safe-area-inset-left));
+  }
+  .rotate-phone { width: 60px; height: 60px; color: var(--gold-ink); animation: rotate-hint 2.6s var(--ease) infinite; }
+}
+@keyframes rotate-hint { 0%, 18% { transform: rotate(-90deg); } 50%, 100% { transform: rotate(0deg); } }
+@media (prefers-reduced-motion: reduce) { .rotate-phone { animation: none; } }
+
 /* ---------------- small screens ---------------- */
 @media (max-width: 600px) {
   #beads { right: 4px; }
@@ -554,7 +573,7 @@ body.flat .hero-wreath .hero-names { font-size: min(40px, 8.6vw); }
   100% { opacity: 0; transform: translate(240px, 40px) rotate(5deg); }
 }
 .flower-toss { position: fixed; inset: 0; z-index: 9; pointer-events: none; overflow: hidden; }
-.flower-toss span { position: absolute; left: 50%; top: 50%; filter: drop-shadow(0 6px 8px rgba(90, 62, 22, .18)); }
+.flower-toss span { position: absolute; left: 50%; top: 50%; }
 .flower-toss svg { width: 100%; height: 100%; overflow: visible; }
 @media (prefers-reduced-motion: reduce) {
   .wreath .vine { clip-path: none; animation: none !important; }

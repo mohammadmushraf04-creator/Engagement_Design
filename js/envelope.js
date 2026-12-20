@@ -356,7 +356,10 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.80, 0.56, 0.20), shBand * shRais
 
   dispose() {
     this.clear();
-    this.scene.remove(this.group, this.light);
+    // The light stays in the scene, switched off: taking it out changes the scene's light count, and the renderer
+    // would then rebuild the shader of every lit material at once, freezing the page for a second or more.
+    this.scene.remove(this.group);
+    this.light.intensity = 0;
     this.sealMat?.dispose();
     this.raysMat.map.dispose(); this.raysMat.dispose();
     this.glowMat.map.dispose(); this.glowMat.dispose();
